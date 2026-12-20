@@ -6,7 +6,8 @@ import {
   signInWithPopup,
   updateProfile,
 } from "firebase/auth";
-import { CheckSquare, X } from "lucide-react";
+import { X } from "lucide-react";
+import ketchupLogo from "../logos/ketchup-logo.png";
 import {
   auth,
   friendlyAuthError,
@@ -38,7 +39,7 @@ function GoogleIcon() {
 }
 
 export default function AuthModal({ open, onClose, onSkipGuest, canClose }) {
-  const [mode, setMode] = useState("signin"); // "signin" | "signup" | "reset"
+  const [mode, setMode] = useState("signin");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -68,7 +69,7 @@ export default function AuthModal({ open, onClose, onSkipGuest, canClose }) {
   const handleGoogle = async () => {
     if (!isFirebaseConfigured || !auth || !googleProvider) {
       setError(
-        "Firebase isn't configured yet. Copy .env.example to .env.local and add your Firebase keys, or continue without login for now."
+        "Firebase isn't configured yet. Add your Firebase keys in .env.local, or continue without login for now."
       );
       return;
     }
@@ -148,24 +149,28 @@ export default function AuthModal({ open, onClose, onSkipGuest, canClose }) {
         )}
 
         <div className="auth-header">
-          <div className="brand-mark">
-            <CheckSquare size={24} />
-          </div>
+          <img
+            src={ketchupLogo}
+            alt="Ketchup logo"
+            className="auth-logo-img"
+            width="72"
+            height="72"
+          />
           <h2 id="auth-modal-title">
-            DSA <span style={{ color: "var(--accent)" }}>Tracker</span>
+            Welcome to <span className="brand-wordmark-accent">Ketchup</span>
           </h2>
+          <p className="auth-tagline">Catch up on all your playlists</p>
           <p>
             {mode === "reset"
               ? "Enter your email to receive a password reset link."
-              : "Sign in to sync your playlist progress and notes across devices."}
+              : "Save any YouTube playlist, watch inside the app, and sync streaks across devices."}
           </p>
         </div>
 
         {!isFirebaseConfigured && (
           <div className="alert info" style={{ marginTop: 14 }}>
-            <strong>Setup mode:</strong> Firebase keys aren&apos;t added yet.
-            You can preview and track everything locally right now, then connect
-            Firebase later.
+            <strong>Local mode:</strong> Firebase keys aren&apos;t added yet.
+            Continue as a guest to test everything locally.
           </div>
         )}
 
@@ -217,7 +222,10 @@ export default function AuthModal({ open, onClose, onSkipGuest, canClose }) {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} style={{ marginTop: mode === "reset" ? 16 : 0 }}>
+        <form
+          onSubmit={handleSubmit}
+          style={{ marginTop: mode === "reset" ? 16 : 0 }}
+        >
           {mode === "signup" && (
             <div className="field">
               <label htmlFor="auth-name">Name (optional)</label>

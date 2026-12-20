@@ -1,74 +1,202 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { onAuthStateChanged, signOut } from "firebase/auth";
-import { doc, onSnapshot, setDoc } from "firebase/firestore";
+import {
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  onSnapshot,
+  setDoc,
+} from "firebase/firestore";
 import {
   AlertCircle,
-  CheckSquare,
+  ArrowLeft,
   Cloud,
   CloudOff,
   Loader2,
   LogIn,
   LogOut,
-  Upload,
+  Moon,
+  Plus,
+  RefreshCw,
+  Sun,
 } from "lucide-react";
-import playlistData from "./data/playlist.json";
+import ketchupLogo from "./logos/ketchup-logo.png";
 import { auth, db, isFirebaseConfigured } from "./lib/firebase";
 import {
-  computeStats,
-  countGuestOnlyItems,
-  DEFAULT_PROGRESS,
-  GUEST_KEY,
-  loadLocalProgress,
-  mergeProgress,
-  normalizeProgress,
-  saveLocalProgress,
-  clearLocalProgress,
-  userStorageKey,
-} from "./lib/progress";
+  ACTIVE_PLAYLIST_KEY,
+  buildDefaultPlaylist,
+  computeGlobalActivity,
+  computePlaylistStats,
+  fetchPlaylistFromApi,
+  GUEST_PLAYLISTS_KEY,
+  loadLocalPlaylists,
+  normalizePlaylistRecord,
+  saveLocalPlaylists,
+  userPlaylistsCacheKey,
+  VIDEOS_PER_PAGE,
+} from "./lib/playlists";
 import AuthModal from "./components/AuthModal";
+import AddPlaylistModal from "./components/AddPlaylistModal";
+import PlaylistLibrary from "./components/PlaylistLibrary";
+import ActivityHeatmap from "./components/ActivityHeatmap";
 import StatsDashboard from "./components/StatsDashboard";
 import FilterBar from "./components/FilterBar";
 import VideoCard from "./components/VideoCard";
+import Pagination from "./components/Pagination";
+import MiniPlayer from "./components/MiniPlayer";
+
+const THEME_KEY = "ketchup-theme";
+
+function getInitialTheme() {
+  try {
+    const saved =
+      localStorage.getItem(THEME_KEY) || localStorage.getItem("listway-theme");
+    if (saved === "dark" || saved === "light") return saved;
+  } catch {
+    // Ignore
+  }
+  if (
+    typeof window !== "undefined" &&
+    window.matchMedia?.("(prefers-color-scheme: dark)").matches
+  ) {
+    return "dark";
+  }
+  return "light";
+}
 
 export default function App() {
-  const videos = playlistData.videos;
-  const playlistId = playlistData.playlistId;
-
+  const [theme, setTheme] = useState(getInitialTheme);
   const [authReady, setAuthReady] = useState(!isFirebaseConfigured);
   const [user, setUser] = useState(null);
   const [guestMode, setGuestMode] = useState(() => !isFirebaseConfigured);
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [addModalOpen, setAddModalOpen] = useState(false);
 
-  const [progress, setProgress] = useState(() => {
-    if (!isFirebaseConfigured) {
-      return loadLocalProgress(GUEST_KEY) || { ...DEFAULT_PROGRESS };
-    }
-    return { ...DEFAULT_PROGRESS };
+  const [playlists, setPlaylists] = useState(() => {
+    const local = loadLocalPlaylists(GUEST_PLAYLISTS_KEY);
+    return local || [];
   });
+
+  // null = Library hub; string = active playlist checklist
+  const [activePlaylistId, setActivePlaylistId] = useState(() => {
+    try {
+      const saved = localStorage.getItem(ACTIVE_PLAYLIST_KEY);
+      return saved === "library" ? null : saved || null;
+    } catch {
+      return null;
+    }
+  });
+
+  // Embedded player state — stays alive even when minimized or switching views!
+  const [playerState, setPlayerState] = useState(null); // { playlistId, videoId, minimized }
 
   const [syncState, setSyncState] = useState(
     isFirebaseConfigured ? "idle" : "local"
-  ); // idle | saving | synced | error | local
-  const [guestMergeCount, setGuestMergeCount] = useState(0);
-  const [pendingGuestData, setPendingGuestData] = useState(null);
+  );
+  const [notice, setNotice] = useState("");
+  const [refreshingId, setRefreshingId] = useState(null);
 
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
+  const [currentPage, setCurrentPage] = useState(1);
 
-  const saveTimerRef = useRef(null);
+  const saveTimersRef = useRef(new Map());
   const activeUserRef = useRef(null);
-  const hasPromptedMergeRef = useRef(false);
+  const migratedUsersRef = useRef(new Set());
 
-  // Listen to Firebase Auth + Firestore real-time document
+  // Sync theme to <html data-theme="..."> & localStorage
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch {
+      // Ignore
+    }
+  }, [theme]);
+
+  const toggleTheme = (e) => {
+    const next = theme === "dark" ? "light" : "dark";
+    const prefersReduced = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    if (!document.startViewTransition || prefersReduced) {
+      document.documentElement.classList.add("theme-transitioning");
+      setTheme(next);
+      window.setTimeout(() => {
+        document.documentElement.classList.remove("theme-transitioning");
+      }, 450);
+      return;
+    }
+
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const endRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    );
+
+    const transition = document.startViewTransition(() => {
+      document.documentElement.setAttribute("data-theme", next);
+      setTheme(next);
+    });
+
+    transition.ready.then(() => {
+      document.documentElement.animate(
+        {
+          clipPath: [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${endRadius}px at ${x}px ${y}px)`,
+          ],
+        },
+        {
+          duration: 520,
+          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+          pseudoElement: "::view-transition-new(root)",
+        }
+      );
+    });
+  };
+
+  const persistActiveId = useCallback((id) => {
+    setActivePlaylistId(id);
+    setQuery("");
+    setFilter("all");
+    setCurrentPage(1);
+    try {
+      localStorage.setItem(ACTIVE_PLAYLIST_KEY, id || "library");
+    } catch {
+      // Ignore
+    }
+    const u = activeUserRef.current;
+    if (u && db) {
+      setDoc(
+        doc(db, "users", u.uid),
+        { activePlaylistId: id || "", updatedAt: Date.now() },
+        { merge: true }
+      ).catch(() => {});
+    }
+  }, []);
+
+  const flashNotice = useCallback((msg) => {
+    setNotice(msg);
+    window.setTimeout(() => {
+      setNotice((prev) => (prev === msg ? "" : prev));
+    }, 3500);
+  }, []);
+
+  // Listen to Firebase Auth & user's playlists subcollection
   useEffect(() => {
     if (!isFirebaseConfigured || !auth || !db) return;
 
-    let unsubDoc = null;
+    let unsubPlaylists = null;
 
-    const unsubAuth = onAuthStateChanged(auth, (fbUser) => {
-      if (unsubDoc) {
-        unsubDoc();
-        unsubDoc = null;
+    const unsubAuth = onAuthStateChanged(auth, async (fbUser) => {
+      if (unsubPlaylists) {
+        unsubPlaylists();
+        unsubPlaylists = null;
       }
 
       activeUserRef.current = fbUser;
@@ -76,12 +204,9 @@ export default function App() {
       setAuthReady(true);
 
       if (!fbUser) {
-        setGuestMergeCount(0);
-        setPendingGuestData(null);
-        hasPromptedMergeRef.current = false;
         setSyncState("local");
-        const localGuest = loadLocalProgress(GUEST_KEY);
-        setProgress(localGuest || { ...DEFAULT_PROGRESS });
+        const localGuest = loadLocalPlaylists(GUEST_PLAYLISTS_KEY);
+        setPlaylists(localGuest || []);
         return;
       }
 
@@ -89,34 +214,88 @@ export default function App() {
       setAuthModalOpen(false);
       setSyncState("saving");
 
-      // Immediately show cached progress for this user while Firestore loads
-      const cached = loadLocalProgress(userStorageKey(fbUser.uid));
-      if (cached) setProgress(cached);
+      const cached = loadLocalPlaylists(userPlaylistsCacheKey(fbUser.uid));
+      if (cached) setPlaylists(cached);
 
-      const ref = doc(db, "users", fbUser.uid);
-      unsubDoc = onSnapshot(
-        ref,
-        (snap) => {
+      const colRef = collection(db, "users", fbUser.uid, "playlists");
+      unsubPlaylists = onSnapshot(
+        colRef,
+        async (snap) => {
           if (snap.metadata.hasPendingWrites) return;
-          const cloudData = snap.exists()
-            ? normalizeProgress(snap.data())
-            : { ...DEFAULT_PROGRESS };
-          setProgress(cloudData);
-          saveLocalProgress(userStorageKey(fbUser.uid), cloudData);
-          setSyncState("synced");
 
-          if (!hasPromptedMergeRef.current) {
-            hasPromptedMergeRef.current = true;
-            const localGuest = loadLocalProgress(GUEST_KEY);
-            const extraCount = countGuestOnlyItems(localGuest, cloudData);
-            if (extraCount > 0) {
-              setPendingGuestData(localGuest);
-              setGuestMergeCount(extraCount);
+          const items = snap.docs
+            .map((d) =>
+              normalizePlaylistRecord({ ...d.data(), playlistId: d.id })
+            )
+            .filter(Boolean)
+            .sort((a, b) => (a.addedAt || 0) - (b.addedAt || 0));
+
+          if (items.length === 0 && !migratedUsersRef.current.has(fbUser.uid)) {
+            migratedUsersRef.current.add(fbUser.uid);
+
+            // Auto-migrate ONLY if the user has legacy single-playlist progress stored on users/{uid}
+            let legacy = null;
+            try {
+              const userDoc = await getDoc(doc(db, "users", fbUser.uid));
+              if (userDoc.exists()) legacy = userDoc.data();
+            } catch {
+              // Ignore
             }
+
+            const hasLegacyData =
+              legacy &&
+              ((legacy.done && Object.keys(legacy.done).length > 0) ||
+                (legacy.notes && Object.keys(legacy.notes).length > 0));
+
+            if (hasLegacyData && !legacy.migratedLegacy) {
+              const migrated = buildDefaultPlaylist({
+                done:
+                  legacy.done && typeof legacy.done === "object"
+                    ? legacy.done
+                    : {},
+                notes:
+                  legacy.notes && typeof legacy.notes === "object"
+                    ? legacy.notes
+                    : {},
+                goal: Number(legacy.goal) || 90,
+              });
+
+              setPlaylists([migrated]);
+              saveLocalPlaylists(userPlaylistsCacheKey(fbUser.uid), [migrated]);
+              try {
+                await setDoc(doc(colRef, migrated.playlistId), migrated);
+                await setDoc(
+                  doc(db, "users", fbUser.uid),
+                  {
+                    activePlaylistId: migrated.playlistId,
+                    migratedLegacy: true,
+                    updatedAt: Date.now(),
+                  },
+                  { merge: true }
+                );
+                setSyncState("synced");
+                flashNotice(
+                  "Your saved progress was migrated into your Ketchup library!"
+                );
+              } catch (err) {
+                console.error("Migration error:", err);
+                setSyncState("error");
+              }
+              return;
+            }
+
+            setPlaylists([]);
+            saveLocalPlaylists(userPlaylistsCacheKey(fbUser.uid), []);
+            setSyncState("synced");
+            return;
           }
+
+          setPlaylists(items);
+          saveLocalPlaylists(userPlaylistsCacheKey(fbUser.uid), items);
+          setSyncState("synced");
         },
         (err) => {
-          console.error("Firestore sync error:", err);
+          console.error("Firestore playlists sync error:", err);
           setSyncState("error");
         }
       );
@@ -124,115 +303,311 @@ export default function App() {
 
     return () => {
       unsubAuth();
-      if (unsubDoc) unsubDoc();
-      if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+      if (unsubPlaylists) unsubPlaylists();
+      saveTimersRef.current.forEach((t) => clearTimeout(t));
+      saveTimersRef.current.clear();
     };
-  }, []);
+  }, [flashNotice]);
 
-  const persistProgress = useCallback((next) => {
-    setProgress(next);
-    const currentUser = activeUserRef.current;
+  // Keep activePlaylistId valid if a playlist is removed
+  useEffect(() => {
+    if (
+      activePlaylistId &&
+      !playlists.some((p) => p.playlistId === activePlaylistId)
+    ) {
+      setActivePlaylistId(null);
+    }
+  }, [activePlaylistId, playlists]);
 
-    if (!currentUser) {
-      saveLocalProgress(GUEST_KEY, next);
+  const persistPlaylistUpdate = useCallback((updatedRecord, immediate = false) => {
+    const clean = normalizePlaylistRecord(updatedRecord);
+    if (!clean) return;
+
+    setPlaylists((prev) => {
+      const exists = prev.some((p) => p.playlistId === clean.playlistId);
+      const next = exists
+        ? prev.map((p) => (p.playlistId === clean.playlistId ? clean : p))
+        : [...prev, clean];
+
+      const u = activeUserRef.current;
+      saveLocalPlaylists(
+        u ? userPlaylistsCacheKey(u.uid) : GUEST_PLAYLISTS_KEY,
+        next
+      );
+      return next;
+    });
+
+    const u = activeUserRef.current;
+    if (!u || !db) {
       setSyncState("local");
       return;
     }
 
-    saveLocalProgress(userStorageKey(currentUser.uid), next);
     setSyncState("saving");
+    const existingTimer = saveTimersRef.current.get(clean.playlistId);
+    if (existingTimer) clearTimeout(existingTimer);
 
-    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
-    saveTimerRef.current = window.setTimeout(async () => {
-      if (!db || !activeUserRef.current) return;
+    const writeNow = async () => {
+      if (!activeUserRef.current || !db) return;
       try {
-        await setDoc(doc(db, "users", activeUserRef.current.uid), next);
+        await setDoc(
+          doc(
+            db,
+            "users",
+            activeUserRef.current.uid,
+            "playlists",
+            clean.playlistId
+          ),
+          clean
+        );
         setSyncState("synced");
       } catch (err) {
-        console.error("Failed to save progress:", err);
+        console.error("Failed to save playlist:", err);
         setSyncState("error");
       }
-    }, 500);
+    };
+
+    if (immediate) {
+      writeNow();
+    } else {
+      const timer = window.setTimeout(writeNow, 450);
+      saveTimersRef.current.set(clean.playlistId, timer);
+    }
   }, []);
 
-  const handleToggleDone = useCallback(
-    (videoId, checked) => {
-      const nextDone = { ...(progress.done || {}) };
-      if (checked) {
-        nextDone[videoId] = Date.now();
-      } else {
-        delete nextDone[videoId];
-      }
-      persistProgress({
-        ...progress,
-        done: nextDone,
-        updatedAt: Date.now(),
-      });
+  const handleAddPlaylist = useCallback(
+    async (newPlaylist) => {
+      persistPlaylistUpdate(newPlaylist, true);
+      persistActiveId(newPlaylist.playlistId);
+      flashNotice(`Added "${newPlaylist.title}" (${newPlaylist.videoCount} videos)`);
     },
-    [progress, persistProgress]
+    [persistPlaylistUpdate, persistActiveId, flashNotice]
   );
 
-  const handleSaveNote = useCallback(
-    (videoId, text) => {
-      const nextNotes = { ...(progress.notes || {}) };
-      if (text) {
-        nextNotes[videoId] = text;
-      } else {
-        delete nextNotes[videoId];
+  const handleAddSamplePlaylist = useCallback(() => {
+    const sample = buildDefaultPlaylist();
+    const existing = playlists.find((p) => p.playlistId === sample.playlistId);
+    if (existing) {
+      persistActiveId(existing.playlistId);
+      return;
+    }
+    handleAddPlaylist(sample);
+  }, [playlists, persistActiveId, handleAddPlaylist]);
+
+  const handleRefreshPlaylist = useCallback(
+    async (playlistId) => {
+      const current = playlists.find((p) => p.playlistId === playlistId);
+      if (!current) return;
+      setRefreshingId(playlistId);
+      try {
+        const fresh = await fetchPlaylistFromApi(playlistId);
+        const merged = normalizePlaylistRecord({
+          ...fresh,
+          addedAt: current.addedAt,
+          done: current.done,
+          notes: current.notes,
+          goal: current.goal,
+          speed: current.speed,
+          updatedAt: Date.now(),
+        });
+        persistPlaylistUpdate(merged, true);
+        const diff = merged.videoCount - current.videoCount;
+        flashNotice(
+          diff > 0
+            ? `Synced! Found ${diff} new video${diff === 1 ? "" : "s"}.`
+            : `Playlist is up to date (${merged.videoCount} videos).`
+        );
+      } catch (err) {
+        flashNotice(`Refresh failed: ${err?.message || "Try again later."}`);
+      } finally {
+        setRefreshingId(null);
       }
-      persistProgress({
-        ...progress,
-        notes: nextNotes,
-        updatedAt: Date.now(),
+    },
+    [playlists, persistPlaylistUpdate, flashNotice]
+  );
+
+  const handleDeletePlaylist = useCallback(
+    async (playlistId) => {
+      setPlaylists((prev) => {
+        const next = prev.filter((p) => p.playlistId !== playlistId);
+        const u = activeUserRef.current;
+        saveLocalPlaylists(
+          u ? userPlaylistsCacheKey(u.uid) : GUEST_PLAYLISTS_KEY,
+          next
+        );
+        return next;
+      });
+      if (playerState?.playlistId === playlistId) setPlayerState(null);
+      if (activePlaylistId === playlistId) persistActiveId(null);
+
+      const u = activeUserRef.current;
+      if (u && db) {
+        setSyncState("saving");
+        try {
+          await deleteDoc(doc(db, "users", u.uid, "playlists", playlistId));
+          setSyncState("synced");
+        } catch (err) {
+          console.error("Failed to delete playlist:", err);
+          setSyncState("error");
+        }
+      }
+    },
+    [activePlaylistId, playerState, persistActiveId]
+  );
+
+  const activePlaylist = useMemo(
+    () => playlists.find((p) => p.playlistId === activePlaylistId) || null,
+    [playlists, activePlaylistId]
+  );
+
+  const globalActivity = useMemo(
+    () => computeGlobalActivity(playlists, 52),
+    [playlists]
+  );
+
+  const activeActivity = useMemo(
+    () => (activePlaylist ? computeGlobalActivity([activePlaylist], 52) : null),
+    [activePlaylist]
+  );
+
+  const stats = useMemo(
+    () => (activePlaylist ? computePlaylistStats(activePlaylist) : null),
+    [activePlaylist]
+  );
+
+  const updatePlaylistFieldById = useCallback(
+    (playlistId, updater) => {
+      const target = playlists.find((p) => p.playlistId === playlistId);
+      if (!target) return;
+      persistPlaylistUpdate(updater(target));
+    },
+    [playlists, persistPlaylistUpdate]
+  );
+
+  const handleToggleDoneFor = useCallback(
+    (playlistId, videoId, checked) => {
+      updatePlaylistFieldById(playlistId, (pl) => {
+        const nextDone = { ...(pl.done || {}) };
+        if (checked) nextDone[videoId] = Date.now();
+        else delete nextDone[videoId];
+        return { ...pl, done: nextDone, updatedAt: Date.now() };
       });
     },
-    [progress, persistProgress]
+    [updatePlaylistFieldById]
+  );
+
+  const handleSaveNoteFor = useCallback(
+    (playlistId, videoId, text) => {
+      updatePlaylistFieldById(playlistId, (pl) => {
+        const nextNotes = { ...(pl.notes || {}) };
+        if (text) nextNotes[videoId] = text;
+        else delete nextNotes[videoId];
+        return { ...pl, notes: nextNotes, updatedAt: Date.now() };
+      });
+    },
+    [updatePlaylistFieldById]
   );
 
   const handleGoalChange = useCallback(
     (raw) => {
+      if (!activePlaylist) return;
       const n = Number(raw);
       if (!Number.isFinite(n)) return;
       const clamped = Math.min(720, Math.max(10, Math.round(n)));
-      persistProgress({
-        ...progress,
+      persistPlaylistUpdate({
+        ...activePlaylist,
         goal: clamped,
         updatedAt: Date.now(),
       });
     },
-    [progress, persistProgress]
+    [activePlaylist, persistPlaylistUpdate]
   );
 
-  const handleMergeGuest = useCallback(() => {
-    if (!pendingGuestData) return;
-    const merged = mergeProgress(progress, pendingGuestData);
-    clearLocalProgress(GUEST_KEY);
-    setGuestMergeCount(0);
-    setPendingGuestData(null);
-    persistProgress(merged);
-  }, [pendingGuestData, progress, persistProgress]);
-
-  const handleDismissMerge = useCallback(() => {
-    setGuestMergeCount(0);
-    setPendingGuestData(null);
-  }, []);
-
-  const handleSignOut = async () => {
-    if (!auth) return;
-    await signOut(auth);
-    setGuestMode(true);
-  };
-
-  const stats = useMemo(
-    () => computeStats(videos, progress),
-    [videos, progress]
+  const handleSpeedChange = useCallback(
+    (raw) => {
+      if (!activePlaylist) return;
+      const n = Number(raw);
+      if (!Number.isFinite(n)) return;
+      const clamped = Math.min(4, Math.max(0.5, Number(n.toFixed(2))));
+      persistPlaylistUpdate({
+        ...activePlaylist,
+        speed: clamped,
+        updatedAt: Date.now(),
+      });
+    },
+    [activePlaylist, persistPlaylistUpdate]
   );
+
+  // Embedded mini-player helpers
+  const playerPlaylist = useMemo(
+    () =>
+      playerState
+        ? playlists.find((p) => p.playlistId === playerState.playlistId) || null
+        : null,
+    [playlists, playerState]
+  );
+
+  const playerIndex = useMemo(() => {
+    if (!playerPlaylist || !playerState) return -1;
+    return playerPlaylist.videos.findIndex((v) => v.id === playerState.videoId);
+  }, [playerPlaylist, playerState]);
+
+  const playerVideo =
+    playerPlaylist && playerIndex >= 0
+      ? playerPlaylist.videos[playerIndex]
+      : null;
+
+  const openVideoInPlayer = useCallback(
+    (videoId) => {
+      if (!activePlaylist) return;
+      setPlayerState({
+        playlistId: activePlaylist.playlistId,
+        videoId,
+        minimized: false,
+      });
+    },
+    [activePlaylist]
+  );
+
+  const handlePlayerPrev = useCallback(() => {
+    if (!playerPlaylist || playerIndex <= 0) return;
+    setPlayerState((prev) => ({
+      ...prev,
+      videoId: playerPlaylist.videos[playerIndex - 1].id,
+    }));
+  }, [playerPlaylist, playerIndex]);
+
+  const handlePlayerNext = useCallback(() => {
+    if (
+      !playerPlaylist ||
+      playerIndex < 0 ||
+      playerIndex >= playerPlaylist.videos.length - 1
+    ) {
+      return;
+    }
+    setPlayerState((prev) => ({
+      ...prev,
+      videoId: playerPlaylist.videos[playerIndex + 1].id,
+    }));
+  }, [playerPlaylist, playerIndex]);
+
+  const handlePlayerCompleteAndNext = useCallback(() => {
+    if (!playerPlaylist || !playerVideo) return;
+    handleToggleDoneFor(playerPlaylist.playlistId, playerVideo.id, true);
+    if (playerIndex < playerPlaylist.videos.length - 1) {
+      setPlayerState((prev) => ({
+        ...prev,
+        videoId: playerPlaylist.videos[playerIndex + 1].id,
+      }));
+    }
+  }, [playerPlaylist, playerVideo, playerIndex, handleToggleDoneFor]);
 
   const filteredVideos = useMemo(() => {
+    if (!activePlaylist) return [];
     const q = query.trim().toLowerCase();
-    return videos.filter((v) => {
-      const isDone = Boolean(progress.done?.[v.id]);
-      const note = progress.notes?.[v.id] || "";
+    return activePlaylist.videos.filter((v) => {
+      const isDone = Boolean(activePlaylist.done?.[v.id]);
+      const note = activePlaylist.notes?.[v.id] || "";
       if (filter === "done" && !isDone) return false;
       if (filter === "todo" && isDone) return false;
       if (filter === "notes" && !note) return false;
@@ -242,17 +617,51 @@ export default function App() {
       }
       return true;
     });
-  }, [videos, progress, query, filter]);
+  }, [activePlaylist, query, filter]);
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredVideos.length / VIDEOS_PER_PAGE)
+  );
+  const safePage = Math.min(currentPage, totalPages);
+
+  const pagedVideos = useMemo(() => {
+    const start = (safePage - 1) * VIDEOS_PER_PAGE;
+    return filteredVideos.slice(start, start + VIDEOS_PER_PAGE);
+  }, [filteredVideos, safePage]);
+
+  const handlePageChange = useCallback((page) => {
+    setCurrentPage(page);
+    const listTop = document.getElementById("checklist-section");
+    if (listTop) listTop.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
 
   const handleJumpToNext = useCallback(() => {
-    if (!stats.nextVideo) return;
+    if (!activePlaylist || !stats?.nextVideo) return;
     setFilter("all");
     setQuery("");
+    const idx = activePlaylist.videos.findIndex(
+      (v) => v.id === stats.nextVideo.id
+    );
+    const targetPage = idx >= 0 ? Math.floor(idx / VIDEOS_PER_PAGE) + 1 : 1;
+    setCurrentPage(targetPage);
     window.setTimeout(() => {
       const el = document.getElementById(`video-${stats.nextVideo.id}`);
       if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
-    }, 60);
-  }, [stats.nextVideo]);
+    }, 80);
+  }, [activePlaylist, stats]);
+
+  const handleSignOut = async () => {
+    if (!auth) return;
+    await signOut(auth);
+    setPlayerState(null);
+    setGuestMode(true);
+  };
+
+  const existingIds = useMemo(
+    () => new Set(playlists.map((p) => p.playlistId)),
+    [playlists]
+  );
 
   const displayName =
     user?.displayName || user?.email?.split("@")[0] || "Account";
@@ -263,174 +672,274 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <header className="app-header">
-        <div className="brand">
-          <div className="brand-mark" aria-hidden="true">
-            <CheckSquare size={20} />
-          </div>
-          <div>
-            <h1>
-              DSA <span>Tracker</span>
-            </h1>
-            <p className="brand-sub">
-              {playlistData.channel} · {playlistData.videoCount} lectures
-            </p>
-          </div>
-        </div>
-
-        <div className="header-actions">
-          <span
-            className={`sync-pill ${syncState}`}
-            aria-live="polite"
-            title={
-              syncState === "synced"
-                ? "Progress is backed up to Firebase Firestore"
-                : syncState === "saving"
-                ? "Saving changes to the cloud…"
-                : syncState === "error"
-                ? "Couldn't reach Firestore — changes are saved locally"
-                : "Saved in this browser only"
-            }
-          >
-            {syncState === "synced" && (
-              <>
-                <Cloud size={14} /> Cloud synced
-              </>
-            )}
-            {syncState === "saving" && (
-              <>
-                <Loader2 size={14} className="spin" /> Syncing…
-              </>
-            )}
-            {syncState === "error" && (
-              <>
-                <AlertCircle size={14} /> Sync error
-              </>
-            )}
-            {(syncState === "local" || syncState === "idle") && (
-              <>
-                <CloudOff size={14} /> Local only
-              </>
-            )}
-          </span>
-
-          {user ? (
-            <>
-              <div className="user-chip" title={user.email || displayName}>
-                {user.photoURL ? (
-                  <img
-                    src={user.photoURL}
-                    alt=""
-                    className="user-avatar"
-                    referrerPolicy="no-referrer"
-                  />
-                ) : (
-                  <span className="user-avatar" aria-hidden="true">
-                    {initials}
-                  </span>
-                )}
-                <span className="user-name">{displayName}</span>
-              </div>
-              <button
-                type="button"
-                className="btn secondary sm"
-                onClick={handleSignOut}
-              >
-                <LogOut size={14} /> Sign out
-              </button>
-            </>
-          ) : (
+      <div className="topbar-wrap">
+        <header className="app-header">
+          <div className="brand">
             <button
               type="button"
-              className="btn sm"
-              onClick={() => setAuthModalOpen(true)}
+              className="brand-mark-btn"
+              onClick={() => persistActiveId(null)}
+              aria-label="Ketchup home — all playlists"
             >
-              <LogIn size={14} /> Sign in
+              <img
+                src={ketchupLogo}
+                alt=""
+                className="brand-logo-img"
+                width="42"
+                height="42"
+              />
+              <div className="brand-text">
+                <h1>
+                  Ketchup
+                </h1>
+                <p className="brand-sub">
+                  {activePlaylist
+                    ? `${activePlaylist.channel} · ${activePlaylist.videoCount} videos`
+                    : "Catch up on all your playlists"}
+                </p>
+              </div>
             </button>
-          )}
+          </div>
+
+          <div className="header-actions">
+            <button
+              type="button"
+              className="icon-toggle"
+              onClick={toggleTheme}
+              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+              title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+            >
+              <span className="theme-icon-wrap" key={theme}>
+                {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
+              </span>
+            </button>
+
+            <span
+              className={`sync-pill ${syncState}`}
+              aria-live="polite"
+              title={
+                syncState === "synced"
+                  ? "Progress is backed up to Firebase Firestore"
+                  : syncState === "saving"
+                  ? "Saving changes to the cloud…"
+                  : syncState === "error"
+                  ? "Couldn't reach Firestore — changes are saved locally"
+                  : "Saved in this browser only"
+              }
+            >
+              {syncState === "synced" && (
+                <>
+                  <Cloud size={14} /> Cloud synced
+                </>
+              )}
+              {syncState === "saving" && (
+                <>
+                  <Loader2 size={14} className="spin" /> Syncing…
+                </>
+              )}
+              {syncState === "error" && (
+                <>
+                  <AlertCircle size={14} /> Sync error
+                </>
+              )}
+              {(syncState === "local" || syncState === "idle") && (
+                <>
+                  <CloudOff size={14} /> Local
+                </>
+              )}
+            </span>
+
+            {user ? (
+              <>
+                <div className="user-chip" title={user.email || displayName}>
+                  {user.photoURL ? (
+                    <img
+                      src={user.photoURL}
+                      alt=""
+                      className="user-avatar"
+                      referrerPolicy="no-referrer"
+                    />
+                  ) : (
+                    <span className="user-avatar" aria-hidden="true">
+                      {initials}
+                    </span>
+                  )}
+                  <span className="user-name">{displayName}</span>
+                </div>
+                <button
+                  type="button"
+                  className="btn secondary sm"
+                  onClick={handleSignOut}
+                >
+                  <LogOut size={14} /> Sign out
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                className="btn sm"
+                onClick={() => setAuthModalOpen(true)}
+              >
+                <LogIn size={14} /> Sign in
+              </button>
+            )}
+          </div>
+        </header>
+      </div>
+
+      {notice && (
+        <div className="banner" role="status">
+          <span>{notice}</span>
         </div>
-      </header>
+      )}
 
       {!isFirebaseConfigured && (
         <div className="banner warning" role="note">
           <div className="banner-text">
             <AlertCircle size={17} />
             <span>
-              <strong>Running in local mode:</strong> All {videos.length} videos
-              work right now, and your checkmarks save in this browser. Add your
-              Firebase config in <code>.env.local</code> to enable Google / Email
-              login and cloud sync.
+              <strong>Running in local mode:</strong> Add your Firebase config in{" "}
+              <code>.env.local</code> to enable Google / Email login and cloud
+              sync.
             </span>
-          </div>
-        </div>
-      )}
-
-      {user && guestMergeCount > 0 && (
-        <div className="banner" role="region" aria-label="Import local progress">
-          <div className="banner-text">
-            <Upload size={17} />
-            <span>
-              Found <strong>{guestMergeCount}</strong> local item
-              {guestMergeCount === 1 ? "" : "s"} saved on this device before you
-              signed in. Merge them into your cloud account?
-            </span>
-          </div>
-          <div className="banner-actions">
-            <button type="button" className="btn sm" onClick={handleMergeGuest}>
-              Merge into cloud
-            </button>
-            <button
-              type="button"
-              className="btn ghost sm"
-              onClick={handleDismissMerge}
-            >
-              Dismiss
-            </button>
           </div>
         </div>
       )}
 
       {!authReady ? (
-        <div className="loading-screen">Loading your playlist tracker…</div>
+        <div className="loading-screen">Loading Ketchup…</div>
+      ) : !activePlaylist ? (
+        <PlaylistLibrary
+          playlists={playlists}
+          existingIds={existingIds}
+          activity={globalActivity}
+          refreshingId={refreshingId}
+          onOpenPlaylist={persistActiveId}
+          onOpenAddModal={() => setAddModalOpen(true)}
+          onAddPlaylist={handleAddPlaylist}
+          onAddSamplePlaylist={handleAddSamplePlaylist}
+          onRefreshPlaylist={handleRefreshPlaylist}
+          onDeletePlaylist={handleDeletePlaylist}
+        />
       ) : (
         <>
+          <div className="playlist-nav-bar">
+            <button
+              type="button"
+              className="btn secondary sm"
+              onClick={() => persistActiveId(null)}
+            >
+              <ArrowLeft size={15} /> All Playlists
+            </button>
+
+            <div className="playlist-nav-title">{activePlaylist.title}</div>
+
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+              <button
+                type="button"
+                className="btn secondary sm"
+                disabled={refreshingId === activePlaylist.playlistId}
+                onClick={() => handleRefreshPlaylist(activePlaylist.playlistId)}
+                title="Check YouTube for newly added videos"
+              >
+                <RefreshCw
+                  size={14}
+                  className={
+                    refreshingId === activePlaylist.playlistId ? "spin" : ""
+                  }
+                />{" "}
+                Refresh
+              </button>
+              <button
+                type="button"
+                className="btn sm"
+                onClick={() => setAddModalOpen(true)}
+              >
+                <Plus size={14} /> Add Playlist
+              </button>
+            </div>
+          </div>
+
           <StatsDashboard
             stats={stats}
-            playlistId={playlistId}
+            playlistId={activePlaylist.playlistId}
+            onPlayVideo={openVideoInPlayer}
             onGoalChange={handleGoalChange}
+            onSpeedChange={handleSpeedChange}
             onJumpToNext={handleJumpToNext}
           />
 
-          <section className="card" aria-label="Playlist checklist">
+          {activeActivity && (
+            <ActivityHeatmap
+              activity={activeActivity}
+              title="Playlist Activity Heatmap"
+              subtitle="Your daily consistency on this playlist"
+            />
+          )}
+
+          <section
+            id="checklist-section"
+            className="card"
+            aria-label="Playlist checklist"
+          >
             <FilterBar
               query={query}
-              onQueryChange={setQuery}
+              onQueryChange={(val) => {
+                setQuery(val);
+                setCurrentPage(1);
+              }}
               filter={filter}
-              onFilterChange={setFilter}
+              onFilterChange={(val) => {
+                setFilter(val);
+                setCurrentPage(1);
+              }}
               shownCount={filteredVideos.length}
-              totalCount={videos.length}
-              updatedAt={playlistData.updatedAt}
+              totalCount={activePlaylist.videos.length}
+              updatedAt={activePlaylist.updatedAt}
+            />
+
+            <Pagination
+              currentPage={safePage}
+              totalItems={filteredVideos.length}
+              pageSize={VIDEOS_PER_PAGE}
+              onPageChange={handlePageChange}
             />
 
             <div className="video-list">
-              {filteredVideos.map((v) => (
+              {pagedVideos.map((v) => (
                 <VideoCard
                   key={v.id}
                   video={v}
-                  playlistId={playlistId}
-                  doneTimestamp={progress.done?.[v.id]}
-                  note={progress.notes?.[v.id] || ""}
+                  playlistId={activePlaylist.playlistId}
+                  doneTimestamp={activePlaylist.done?.[v.id]}
+                  note={activePlaylist.notes?.[v.id] || ""}
                   isNext={stats.nextVideo?.id === v.id}
-                  onToggleDone={handleToggleDone}
-                  onSaveNote={handleSaveNote}
+                  isPlaying={
+                    playerState?.playlistId === activePlaylist.playlistId &&
+                    playerState?.videoId === v.id
+                  }
+                  onPlayVideo={openVideoInPlayer}
+                  onToggleDone={(vid, checked) =>
+                    handleToggleDoneFor(activePlaylist.playlistId, vid, checked)
+                  }
+                  onSaveNote={(vid, text) =>
+                    handleSaveNoteFor(activePlaylist.playlistId, vid, text)
+                  }
                 />
               ))}
-              {filteredVideos.length === 0 && (
+              {pagedVideos.length === 0 && (
                 <div className="empty-state">
-                  No lectures match your current search or filter.
+                  No videos match your current search or filter.
                 </div>
               )}
             </div>
+
+            <Pagination
+              currentPage={safePage}
+              totalItems={filteredVideos.length}
+              pageSize={VIDEOS_PER_PAGE}
+              onPageChange={handlePageChange}
+            />
           </section>
         </>
       )}
@@ -444,6 +953,41 @@ export default function App() {
           setAuthModalOpen(false);
         }}
       />
+
+      <AddPlaylistModal
+        open={addModalOpen}
+        existingIds={existingIds}
+        onClose={() => setAddModalOpen(false)}
+        onAddPlaylist={handleAddPlaylist}
+        onOpenExisting={persistActiveId}
+      />
+
+      {playerVideo && playerPlaylist && (
+        <MiniPlayer
+          video={playerVideo}
+          playlist={playerPlaylist}
+          minimized={Boolean(playerState?.minimized)}
+          isDone={Boolean(playerPlaylist.done?.[playerVideo.id])}
+          note={playerPlaylist.notes?.[playerVideo.id] || ""}
+          hasPrev={playerIndex > 0}
+          hasNext={playerIndex < playerPlaylist.videos.length - 1}
+          onToggleMinimize={() =>
+            setPlayerState((prev) =>
+              prev ? { ...prev, minimized: !prev.minimized } : null
+            )
+          }
+          onClose={() => setPlayerState(null)}
+          onPrev={handlePlayerPrev}
+          onNext={handlePlayerNext}
+          onToggleDone={(vid, checked) =>
+            handleToggleDoneFor(playerPlaylist.playlistId, vid, checked)
+          }
+          onCompleteAndNext={handlePlayerCompleteAndNext}
+          onSaveNote={(vid, text) =>
+            handleSaveNoteFor(playerPlaylist.playlistId, vid, text)
+          }
+        />
+      )}
     </div>
   );
 }

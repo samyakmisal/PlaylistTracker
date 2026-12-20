@@ -1,18 +1,27 @@
 import {
   CheckCircle2,
   Clock,
+  ExternalLink,
   Flame,
+  Gauge,
   Hourglass,
   Play,
   Target,
   TrendingUp,
 } from "lucide-react";
+import { SPEED_PRESETS } from "../lib/playlists";
 import { formatMinutes } from "../lib/progress";
+
+function formatSpeed(s) {
+  return `${s}x`;
+}
 
 export default function StatsDashboard({
   stats,
   playlistId,
+  onPlayVideo,
   onGoalChange,
+  onSpeedChange,
   onJumpToNext,
 }) {
   const pct = Math.round(stats.percent);
@@ -21,6 +30,7 @@ export default function StatsDashboard({
     month: "short",
     year: "numeric",
   });
+  const isAccelerated = stats.speed !== 1;
 
   return (
     <>
@@ -59,7 +69,12 @@ export default function StatsDashboard({
               <small>
                 <Hourglass size={14} /> Remaining
               </small>
-              <strong>{formatMinutes(stats.remainingMin)}</strong>
+              <strong>
+                {formatMinutes(stats.effectiveRemainingMin)}
+                {isAccelerated && (
+                  <span className="stat-sub"> @ {formatSpeed(stats.speed)}</span>
+                )}
+              </strong>
             </div>
             <div className="stat-tile">
               <small>
@@ -71,7 +86,7 @@ export default function StatsDashboard({
             </div>
             <div className="stat-tile">
               <small>
-                <Flame size={14} /> Streak
+                <Flame size={14} /> Playlist streak
               </small>
               <strong>
                 {stats.streak} day{stats.streak === 1 ? "" : "s"}
@@ -86,6 +101,66 @@ export default function StatsDashboard({
               </strong>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className="card" aria-label="Playback speed calculator">
+        <div className="speed-header">
+          <div className="speed-title-wrap">
+            <Gauge size={18} style={{ color: "var(--accent)", marginTop: 2 }} />
+            <div>
+              <h2 className="section-title">Playback Speed Calculator</h2>
+              <p className="muted" style={{ margin: "2px 0 0" }}>
+                Total length at 1x:{" "}
+                <strong>{formatMinutes(stats.totalMin)}</strong>
+                {isAccelerated && stats.savedBySpeedMin > 0 && (
+                  <>
+                    {" "}
+                    · Save{" "}
+                    <strong style={{ color: "var(--success)" }}>
+                      {formatMinutes(stats.savedBySpeedMin)}
+                    </strong>{" "}
+                    on remaining videos at {formatSpeed(stats.speed)}
+                  </>
+                )}
+              </p>
+            </div>
+          </div>
+
+          <label className="goal-input-wrap" htmlFor="custom-speed">
+            <span>Speed</span>
+            <input
+              id="custom-speed"
+              type="number"
+              className="input"
+              min="0.5"
+              max="4"
+              step="0.25"
+              value={stats.speed}
+              onChange={(e) => onSpeedChange(e.target.value)}
+            />
+            <span>x</span>
+          </label>
+        </div>
+
+        <div className="speed-pills" role="group" aria-label="Speed presets">
+          {SPEED_PRESETS.map((s) => {
+            const entry = stats.speedBreakdown.find((b) => b.speed === s);
+            const active = Math.abs(stats.speed - s) < 0.01;
+            return (
+              <button
+                key={s}
+                type="button"
+                className={`speed-pill${active ? " active" : ""}`}
+                onClick={() => onSpeedChange(s)}
+                aria-pressed={active}
+              >
+                <strong>{formatSpeed(s)}</strong>
+                <span>{formatMinutes(entry?.remainingMin ?? 0)}</span>
+                <small>{formatMinutes(entry?.totalMin ?? 0)} total</small>
+              </button>
+            );
+          })}
         </div>
       </section>
 
@@ -113,7 +188,13 @@ export default function StatsDashboard({
             <span>min per day</span>
           </label>
           <span className="muted">
-            Total playlist: {formatMinutes(stats.totalMin)}
+            {isAccelerated
+              ? `Remaining: ${formatMinutes(
+                  stats.remainingMin
+                )} (1x) → ${formatMinutes(
+                  stats.effectiveRemainingMin
+                )} (${formatSpeed(stats.speed)})`
+              : `Total playlist: ${formatMinutes(stats.totalMin)}`}
           </span>
         </div>
 
@@ -122,14 +203,20 @@ export default function StatsDashboard({
         ) : (
           <>
             <p className="eta-primary">
-              At {stats.goalMin} min/day: {stats.daysAtGoal} day
-              {stats.daysAtGoal === 1 ? "" : "s"} left (~{formattedDate})
+              At {stats.goalMin} min/day
+              {isAccelerated ? ` (${formatSpeed(stats.speed)})` : ""}:{" "}
+              {stats.daysAtGoal} day{stats.daysAtGoal === 1 ? "" : "s"} left (~
+              {formattedDate})
             </p>
             <p className="eta-secondary">
               {stats.activeDays
                 ? `At your real pace (${formatMinutes(
                     stats.avgActiveDayMin
-                  )}/active day): about ${stats.daysAtRealPace} day${
+                  )}/active day${
+                    isAccelerated
+                      ? ` watched at ${formatSpeed(stats.speed)}`
+                      : ""
+                  }): about ${stats.daysAtRealPace} day${
                     stats.daysAtRealPace === 1 ? "" : "s"
                   }.`
                 : "Tick off videos as you watch them to calculate your real pace."}
@@ -138,20 +225,24 @@ export default function StatsDashboard({
         )}
 
         {stats.nextVideo && (
-          <div
-            className="resume-wrap"
-            style={{ display: "flex", gap: 8, flexWrap: "wrap" }}
-          >
-            <a
+          <div className="resume-wrap">
+            <button
+              type="button"
               className="btn resume-btn"
+              onClick={() => onPlayVideo(stats.nextVideo.id)}
+            >
+              <Play size={14} fill="currentColor" />
+              <span>
+                Watch #{stats.nextVideo.index}: {stats.nextVideo.title}
+              </span>
+            </button>
+            <a
+              className="btn secondary"
               href={`https://www.youtube.com/watch?v=${stats.nextVideo.id}&list=${playlistId}`}
               target="_blank"
               rel="noopener noreferrer"
             >
-              <Play size={15} fill="currentColor" />
-              <span>
-                Continue #{stats.nextVideo.index}: {stats.nextVideo.title}
-              </span>
+              <ExternalLink size={14} /> Open on YouTube
             </a>
             <button
               type="button"

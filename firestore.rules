@@ -4,29 +4,65 @@ rules_version = '2';
 // Assumed Data Model
 // ===============================================================
 //
-// This security rules file assumes the following data structure:
+// This security rules file assumes the following data structures
+// (Standard Cloud Firestore):
 //
 // Collection: users
 // Document ID: {userId} (must match authenticated Firebase Auth request.auth.uid)
+// Fields (all optional for backward-compatible legacy migration; no extraneous fields allowed):
+//   - done: map (optional, size <= 1500)
+//       Legacy YouTube video completion map. Note: CEL cannot iterate arbitrary
+//       dynamic map keys/values, so per-entry shapes cannot be enforced here;
+//       Firestore's 1 MiB document size limit acts as a hard backstop.
+//   - notes: map (optional, size <= 1500)
+//       Legacy YouTube video notes map. Same CEL dynamic-map limitation applies.
+//   - goal: number (int or float, optional, 10 <= goal <= 720)
+//       Legacy daily study goal in minutes.
+//   - updatedAt: number (int or float, optional, 0 <= updatedAt <= 9007199254740991)
+//       Client-side last-updated epoch timestamp in milliseconds (JS safe integer ceiling).
+//   - activePlaylistId: string (optional, size <= 128)
+//       ID of the user's currently active playlist document.
+//   - migratedLegacy: bool (optional)
+//       Flag indicating legacy single-playlist progress was migrated to /playlists.
+//
+// Subcollection: users/{userId}/playlists
+// Document ID: {playlistDocId} (must match data.playlistId, 1 <= length <= 128)
 // Fields (all required; no extraneous fields allowed):
-//   - done: map (required, size <= 500)
-//       Keys are YouTube video IDs; values are completion timestamps (ms since epoch).
-//       Note: CEL cannot iterate arbitrary dynamic map keys/values, so key format
-//       and per-entry numeric value types cannot be enforced in rules without
-//       moving entries to a fixed-schema subcollection.
-//   - notes: map (required, size <= 500)
-//       Keys are YouTube video IDs; values are user note strings (capped at 5000
-//       chars client-side). Same CEL dynamic-map limitation applies; Firestore's
-//       1 MiB document size limit acts as a hard backstop.
-//   - goal: number (int or float, required, 10 <= goal <= 720)
-//       Daily study goal in minutes.
+//   - playlistId: string (required, 1 <= size <= 128, must equal playlistDocId; immutable via path match)
+//       YouTube playlist ID matching the document ID.
+//   - title: string (required, 1 <= size <= 200)
+//       Playlist display title.
+//   - channel: string (required, size <= 150)
+//       Playlist channel / author name.
+//   - thumbnail: string (required, size <= 500)
+//       Playlist thumbnail URL string (empty string allowed if unavailable).
+//   - videoCount: int (required, 0 <= videoCount <= 1500)
+//       Number of videos in the playlist.
+//   - totalDurationSec: number (int or float, required, 0 <= totalDurationSec <= 50000000)
+//       Sum of video durations in seconds.
+//   - addedAt: number (int or float, required, 0 <= addedAt <= 9007199254740991)
+//       Client-side creation epoch timestamp in milliseconds (JS safe integer ceiling).
 //   - updatedAt: number (int or float, required, 0 <= updatedAt <= 9007199254740991)
 //       Client-side last-updated epoch timestamp in milliseconds (JS safe integer ceiling).
+//   - videos: list (required, size <= 1500)
+//       Ordered list of video metadata objects. Note: CEL cannot iterate dynamic
+//       lists up to 1500 items, so per-item shapes are bounded by the 1 MiB doc cap.
+//   - done: map (required, size <= 1500)
+//       Map of YouTube video IDs to completion timestamps (ms since epoch).
+//       Same CEL dynamic-map limitation applies.
+//   - notes: map (required, size <= 1500)
+//       Map of YouTube video IDs to user note strings.
+//       Same CEL dynamic-map limitation applies.
+//   - goal: number (int or float, required, 10 <= goal <= 720)
+//       Daily study goal in minutes for this playlist.
+//   - speed: number (int or float, required, 0.5 <= speed <= 4)
+//       Playback speed multiplier for duration/ETA calculations.
 //
 // Access Model:
-//   - Private per-user progress document. Only the authenticated owner can
-//     get, create, update, or delete /users/{userId}.
-//   - Listing /users is explicitly disallowed to prevent user enumeration.
+//   - /users/{userId}: Only the authenticated owner may get, create, update, or
+//     delete their own document. Listing /users is denied to prevent enumeration.
+//   - /users/{userId}/playlists/{playlistDocId}: Only the authenticated owner may
+//     get, list, create, update, or delete their own playlist documents.
 //   - All other collections and subcollections are denied by default.
 //
 // ===============================================================
@@ -59,25 +95,112 @@ service cloud.firestore {
              data.keys().hasOnly(allowedKeys);
     }
 
+    // Validate an optional map field when present in data.
+    function isValidOptionalMap(data, field, maxSize) {
+      return !(field in data) ||
+             (data[field] is map && data[field].size() <= maxSize);
+    }
+
+    // Validate an optional finite numeric field within [minVal, maxVal] when present.
+    // Note: comparisons against NaN and out-of-range Infinity evaluate to false in CEL.
+    function isValidOptionalNumber(data, field, minVal, maxVal) {
+      return !(field in data) ||
+             (isNumber(data[field]) &&
+              data[field] >= minVal &&
+              data[field] <= maxVal);
+    }
+
+    // Validate an optional string field length within [minLen, maxLen] when present.
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) ||
+             (data[field] is string &&
+              data[field].size() >= minLen &&
+              data[field].size() <= maxLen);
+    }
+
+    // Validate an optional boolean field when present.
+    function isValidOptionalBool(data, field) {
+      return !(field in data) || data[field] is bool;
+    }
+
     // ===============================================================
     // Domain Validators (enforced on BOTH create and update)
     // ===============================================================
 
-    function isValidProgress(data) {
-      return hasExactKeys(data, ['done', 'notes', 'goal', 'updatedAt']) &&
-             // Map type and entry-count bounds (prevents unbounded key bloat)
+    function isValidUserDoc(data) {
+      return data.keys().hasOnly([
+               'done',
+               'notes',
+               'goal',
+               'updatedAt',
+               'activePlaylistId',
+               'migratedLegacy'
+             ]) &&
+             isValidOptionalMap(data, 'done', 1500) &&
+             isValidOptionalMap(data, 'notes', 1500) &&
+             isValidOptionalNumber(data, 'goal', 10, 720) &&
+             isValidOptionalNumber(data, 'updatedAt', 0, 9007199254740991) &&
+             isValidOptionalString(data, 'activePlaylistId', 0, 128) &&
+             isValidOptionalBool(data, 'migratedLegacy');
+    }
+
+    function isValidPlaylist(data, playlistDocId) {
+      return hasExactKeys(data, [
+               'playlistId',
+               'title',
+               'channel',
+               'thumbnail',
+               'videoCount',
+               'totalDurationSec',
+               'addedAt',
+               'updatedAt',
+               'videos',
+               'done',
+               'notes',
+               'goal',
+               'speed'
+             ]) &&
+             // playlistId must match the document ID (also keeps it immutable on update)
+             data.playlistId is string &&
+             data.playlistId.size() >= 1 &&
+             data.playlistId.size() <= 128 &&
+             data.playlistId == playlistDocId &&
+             // Playlist metadata strings with strict length bounds
+             data.title is string &&
+             data.title.size() >= 1 &&
+             data.title.size() <= 200 &&
+             data.channel is string &&
+             data.channel.size() <= 150 &&
+             data.thumbnail is string &&
+             data.thumbnail.size() <= 500 &&
+             // Integer video count and finite total duration
+             data.videoCount is int &&
+             data.videoCount >= 0 &&
+             data.videoCount <= 1500 &&
+             isNumber(data.totalDurationSec) &&
+             data.totalDurationSec >= 0 &&
+             data.totalDurationSec <= 50000000 &&
+             // Non-negative finite ms timestamps (JS safe integer ceiling)
+             isNumber(data.addedAt) &&
+             data.addedAt >= 0 &&
+             data.addedAt <= 9007199254740991 &&
+             isNumber(data.updatedAt) &&
+             data.updatedAt >= 0 &&
+             data.updatedAt <= 9007199254740991 &&
+             // Bounded collection payloads
+             data.videos is list &&
+             data.videos.size() <= 1500 &&
              data.done is map &&
-             data.done.size() <= 500 &&
+             data.done.size() <= 1500 &&
              data.notes is map &&
-             data.notes.size() <= 500 &&
-             // Daily goal in minutes: finite number in [10, 720] (also rejects NaN/Infinity)
+             data.notes.size() <= 1500 &&
+             // Daily study goal (minutes) and playback speed multiplier
              isNumber(data.goal) &&
              data.goal >= 10 &&
              data.goal <= 720 &&
-             // Non-negative finite ms timestamp (rejects NaN, negatives, and +Infinity)
-             isNumber(data.updatedAt) &&
-             data.updatedAt >= 0 &&
-             data.updatedAt <= 9007199254740991;
+             isNumber(data.speed) &&
+             data.speed >= 0.5 &&
+             data.speed <= 4;
     }
 
     // ===============================================================
@@ -85,18 +208,27 @@ service cloud.firestore {
     // ===============================================================
 
     match /users/{userId} {
-      // Only the document owner may read their own progress document.
+      // Only the document owner may read their own user/legacy-progress document.
       allow get: if isOwner(userId);
 
       // Disallow collection queries to prevent user enumeration.
       allow list: if false;
 
-      // Owner may create or update only when the full resulting document is valid.
-      allow create: if isOwner(userId) && isValidProgress(request.resource.data);
-      allow update: if isOwner(userId) && isValidProgress(request.resource.data);
+      // Owner may create or update only allowed fields with valid types/bounds.
+      allow create: if isOwner(userId) && isValidUserDoc(request.resource.data);
+      allow update: if isOwner(userId) && isValidUserDoc(request.resource.data);
 
-      // Owner may delete their own progress document.
+      // Owner may delete their own user document.
       allow delete: if isOwner(userId);
+
+      match /playlists/{playlistDocId} {
+        // Owner may read/listen to and delete all of their own playlists.
+        allow get, list, delete: if isOwner(userId);
+
+        // Owner may create or update only when the full resulting playlist doc is valid.
+        allow create: if isOwner(userId) && isValidPlaylist(request.resource.data, playlistDocId);
+        allow update: if isOwner(userId) && isValidPlaylist(request.resource.data, playlistDocId);
+      }
     }
 
     // Default deny all other documents and subcollections.

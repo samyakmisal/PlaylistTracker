@@ -26,7 +26,7 @@ export default function FilterBar({
             type="search"
             className="input"
             aria-label="Search videos or notes"
-            placeholder="Search lectures, topics, or notes…"
+            placeholder="Search videos, titles, or notes…"
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
           />

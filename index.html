@@ -8,14 +8,35 @@
     />
     <meta
       name="description"
-      content="Track your progress through the complete Apna College C++ DSA YouTube playlist with cloud sync, notes, streak tracking, and ETA estimates."
+      content="Ketchup — Catch up on all your playlists. Turn any YouTube playlist into a checklist with a built-in mini player, playback speed calculator, daily streaks, and cloud sync."
     />
     <meta name="color-scheme" content="light dark" />
-    <title>DSA Tracker · Apna College C++</title>
+    <title>Ketchup — Catch up on all your playlists</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      rel="icon"
-      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%237c3aed'/><path d='M28 52l16 16 28-36' stroke='white' stroke-width='12' stroke-linecap='round' stroke-linejoin='round' fill='none'/></svg>"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
     />
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <script>
+      (function () {
+        try {
+          var saved =
+            localStorage.getItem("ketchup-theme") ||
+            localStorage.getItem("listway-theme");
+          var theme =
+            saved === "dark" || saved === "light"
+              ? saved
+              : window.matchMedia &&
+                window.matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
+          document.documentElement.setAttribute("data-theme", theme);
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

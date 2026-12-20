@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Check, ExternalLink, FileText } from "lucide-react";
+import { Check, ExternalLink, FileText, Play } from "lucide-react";
 import { formatBadgeDuration, formatMinutes } from "../lib/progress";
 
 export default function VideoCard({
@@ -8,6 +8,8 @@ export default function VideoCard({
   doneTimestamp,
   note,
   isNext,
+  isPlaying,
+  onPlayVideo,
   onToggleDone,
   onSaveNote,
 }) {
@@ -41,7 +43,9 @@ export default function VideoCard({
   return (
     <article
       id={`video-${video.id}`}
-      className={`video-item${isDone ? " done" : ""}${isNext ? " is-next" : ""}`}
+      className={`video-item${isDone ? " done" : ""}${isNext ? " is-next" : ""}${
+        isPlaying ? " is-playing" : ""
+      }`}
     >
       <div className="video-row">
         <input
@@ -49,17 +53,16 @@ export default function VideoCard({
           className="video-check"
           checked={isDone}
           onChange={(e) => onToggleDone(video.id, e.target.checked)}
-          aria-label={`Mark lecture ${video.index} as ${
+          aria-label={`Mark video ${video.index} as ${
             isDone ? "incomplete" : "complete"
           }: ${video.title}`}
         />
 
-        <a
-          className="thumb-link"
-          href={watchUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`Watch ${video.title} on YouTube`}
+        <button
+          type="button"
+          className="thumb-btn"
+          onClick={() => onPlayVideo(video.id)}
+          aria-label={`Play ${video.title} in built-in player`}
         >
           <img
             className="thumb-img"
@@ -70,10 +73,15 @@ export default function VideoCard({
             width="320"
             height="180"
           />
+          <span className="thumb-play-overlay" aria-hidden="true">
+            <span className="thumb-play-circle">
+              <Play size={18} fill="currentColor" style={{ marginLeft: 2 }} />
+            </span>
+          </span>
           <span className="thumb-duration">
             {formatBadgeDuration(video.durationSec)}
           </span>
-        </a>
+        </button>
 
         <div className="video-info">
           <h3 className="video-title">
@@ -83,12 +91,15 @@ export default function VideoCard({
 
           <div className="video-meta">
             <span>{formatMinutes(video.durationMin)}</span>
+            {isPlaying && <span className="chip">Playing</span>}
             {isDone && completedDate && (
               <span className="chip done">
                 <Check size={11} /> Done {completedDate}
               </span>
             )}
-            {isNext && !isDone && <span className="chip">Up next</span>}
+            {isNext && !isDone && !isPlaying && (
+              <span className="chip">Up next</span>
+            )}
             {hasNote && (
               <span className="chip">
                 <FileText size={11} /> Notes
@@ -97,13 +108,22 @@ export default function VideoCard({
           </div>
 
           <div className="video-actions">
+            <button
+              type="button"
+              className="btn sm"
+              onClick={() => onPlayVideo(video.id)}
+            >
+              <Play size={12} fill="currentColor" />
+              {isPlaying ? "Playing here" : "Play here"}
+            </button>
             <a
               className="btn secondary sm"
               href={watchUrl}
               target="_blank"
               rel="noopener noreferrer"
+              title="Open directly on YouTube"
             >
-              <ExternalLink size={13} /> Watch
+              <ExternalLink size={13} /> YouTube
             </a>
             <button
               type="button"
@@ -127,9 +147,9 @@ export default function VideoCard({
               setDraft(e.target.value);
               if (savedFlag) setSavedFlag(false);
             }}
-            placeholder="Write key concepts, time complexity notes, LeetCode links, or timestamps…"
+            placeholder="Write key takeaways, timestamps, links, or reminders for this video…"
             maxLength={5000}
-            aria-label={`Notes for lecture ${video.index}`}
+            aria-label={`Notes for video ${video.index}`}
           />
           <div className="notes-footer">
             <span className="muted">
@@ -148,6 +168,7 @@ export default function VideoCard({
                     setDraft("");
                     onSaveNote(video.id, "");
                     setSavedFlag(true);
+                    window.setTimeout(() => setSavedFlag(false), 1800);
                   }}
                 >
                   Clear
