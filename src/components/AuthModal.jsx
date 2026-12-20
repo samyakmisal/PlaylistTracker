@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   createUserWithEmailAndPassword,
+  sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
@@ -126,6 +127,11 @@ export default function AuthModal({ open, onClose, onSkipGuest, canClose }) {
         const trimmedName = name.trim();
         if (trimmedName) {
           await updateProfile(cred.user, { displayName: trimmedName });
+        }
+        try {
+          await sendEmailVerification(cred.user);
+        } catch (verifyErr) {
+          console.error("Could not send verification email:", verifyErr);
         }
         onClose();
       } else {

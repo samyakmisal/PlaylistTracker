@@ -50,6 +50,7 @@ import MiniPlayer from "./components/MiniPlayer";
 import ImportOverlay from "./components/ImportOverlay";
 import { ChecklistSkeleton, LibrarySkeleton } from "./components/Skeletons";
 import { ErrorScreen } from "./components/ErrorBoundary";
+import VerifyEmailScreen from "./components/VerifyEmailScreen";
 
 const THEME_KEY = "ketchup-theme";
 const INSIGHTS_KEY = "ketchup-show-insights";
@@ -77,6 +78,7 @@ export default function App() {
   const [cloudLoading, setCloudLoading] = useState(isFirebaseConfigured);
   const [loadError, setLoadError] = useState("");
   const [user, setUser] = useState(null);
+  const [emailVerifiedTick, setEmailVerifiedTick] = useState(0);
   const [guestMode, setGuestMode] = useState(() => !isFirebaseConfigured);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [addModalOpen, setAddModalOpen] = useState(false);
@@ -250,6 +252,17 @@ export default function App() {
         return;
       }
 
+      const usesPassword = fbUser.providerData?.some(
+        (p) => p.providerId === "password"
+      );
+      if (usesPassword && !fbUser.emailVerified) {
+        setGuestMode(false);
+        setAuthModalOpen(false);
+        setCloudLoading(false);
+        setSyncState("idle");
+        return;
+      }
+
       setGuestMode(false);
       setAuthModalOpen(false);
       setSyncState("saving");
@@ -363,7 +376,7 @@ export default function App() {
       saveTimersRef.current.forEach((t) => clearTimeout(t));
       saveTimersRef.current.clear();
     };
-  }, [flashNotice]);
+  }, [flashNotice, emailVerifiedTick]);
 
   // Keep activePlaylistId valid if a playlist is removed
   useEffect(() => {
@@ -725,6 +738,12 @@ export default function App() {
     user?.displayName || user?.email?.split("@")[0] || "Account";
   const initials = displayName.slice(0, 1).toUpperCase();
 
+  const needsEmailVerification = Boolean(
+    user &&
+      user.providerData?.some((p) => p.providerId === "password") &&
+      !user.emailVerified
+  );
+
   const shouldForceLogin =
     authReady && isFirebaseConfigured && !user && !guestMode;
 
@@ -1039,6 +1058,14 @@ export default function App() {
           setAuthModalOpen(false);
         }}
       />
+
+      {needsEmailVerification && (
+        <VerifyEmailScreen
+          user={user}
+          onVerified={() => setEmailVerifiedTick((n) => n + 1)}
+          onSignOut={handleSignOut}
+        />
+      )}
 
       <AddPlaylistModal
         open={addModalOpen}
