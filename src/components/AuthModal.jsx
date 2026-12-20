@@ -1,0 +1,316 @@
+import { useEffect, useState } from "react";
+import {
+  createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  updateProfile,
+} from "firebase/auth";
+import { CheckSquare, X } from "lucide-react";
+import {
+  auth,
+  friendlyAuthError,
+  googleProvider,
+  isFirebaseConfigured,
+} from "../lib/firebase";
+
+function GoogleIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
+      />
+    </svg>
+  );
+}
+
+export default function AuthModal({ open, onClose, onSkipGuest, canClose }) {
+  const [mode, setMode] = useState("signin"); // "signin" | "signup" | "reset"
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    if (!open) return;
+    setError("");
+    setNotice("");
+    const onKey = (e) => {
+      if (e.key === "Escape" && canClose) onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, canClose, onClose]);
+
+  if (!open) return null;
+
+  const switchMode = (next) => {
+    setMode(next);
+    setError("");
+    setNotice("");
+  };
+
+  const handleGoogle = async () => {
+    if (!isFirebaseConfigured || !auth || !googleProvider) {
+      setError(
+        "Firebase isn't configured yet. Copy .env.example to .env.local and add your Firebase keys, or continue without login for now."
+      );
+      return;
+    }
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      await signInWithPopup(auth, googleProvider);
+      onClose();
+    } catch (err) {
+      setError(friendlyAuthError(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!isFirebaseConfigured || !auth) {
+      setError(
+        "Firebase isn't configured yet. Add your Firebase keys in .env.local to enable accounts, or continue as a guest."
+      );
+      return;
+    }
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      if (mode === "signin") {
+        await signInWithEmailAndPassword(auth, email.trim(), password);
+        onClose();
+      } else if (mode === "signup") {
+        const cred = await createUserWithEmailAndPassword(
+          auth,
+          email.trim(),
+          password
+        );
+        const trimmedName = name.trim();
+        if (trimmedName) {
+          await updateProfile(cred.user, { displayName: trimmedName });
+        }
+        onClose();
+      } else {
+        await sendPasswordResetEmail(auth, email.trim());
+        setNotice(
+          "Password reset email sent! Check your inbox (and spam folder)."
+        );
+      }
+    } catch (err) {
+      setError(friendlyAuthError(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div
+      className="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="auth-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && canClose) onClose();
+      }}
+    >
+      <div className="auth-card" style={{ position: "relative" }}>
+        {canClose && (
+          <button
+            type="button"
+            className="btn ghost sm"
+            onClick={onClose}
+            aria-label="Close sign in dialog"
+            style={{ position: "absolute", top: 14, right: 14, padding: 6 }}
+          >
+            <X size={18} />
+          </button>
+        )}
+
+        <div className="auth-header">
+          <div className="brand-mark">
+            <CheckSquare size={24} />
+          </div>
+          <h2 id="auth-modal-title">
+            DSA <span style={{ color: "var(--accent)" }}>Tracker</span>
+          </h2>
+          <p>
+            {mode === "reset"
+              ? "Enter your email to receive a password reset link."
+              : "Sign in to sync your playlist progress and notes across devices."}
+          </p>
+        </div>
+
+        {!isFirebaseConfigured && (
+          <div className="alert info" style={{ marginTop: 14 }}>
+            <strong>Setup mode:</strong> Firebase keys aren&apos;t added yet.
+            You can preview and track everything locally right now, then connect
+            Firebase later.
+          </div>
+        )}
+
+        {mode !== "reset" && (
+          <>
+            <div className="auth-tabs" role="tablist" aria-label="Account mode">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === "signin"}
+                className={`auth-tab ${mode === "signin" ? "active" : ""}`}
+                onClick={() => switchMode("signin")}
+              >
+                Sign in
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === "signup"}
+                className={`auth-tab ${mode === "signup" ? "active" : ""}`}
+                onClick={() => switchMode("signup")}
+              >
+                Create account
+              </button>
+            </div>
+
+            <button
+              type="button"
+              className="btn google full"
+              onClick={handleGoogle}
+              disabled={busy}
+            >
+              <GoogleIcon />
+              Continue with Google
+            </button>
+
+            <div className="auth-divider">or with email</div>
+          </>
+        )}
+
+        {error && (
+          <div className="alert error" role="alert">
+            {error}
+          </div>
+        )}
+        {notice && (
+          <div className="alert success" role="status">
+            {notice}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} style={{ marginTop: mode === "reset" ? 16 : 0 }}>
+          {mode === "signup" && (
+            <div className="field">
+              <label htmlFor="auth-name">Name (optional)</label>
+              <input
+                id="auth-name"
+                type="text"
+                className="input"
+                autoComplete="name"
+                placeholder="Your name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+            </div>
+          )}
+
+          <div className="field">
+            <label htmlFor="auth-email">Email</label>
+            <input
+              id="auth-email"
+              type="email"
+              className="input"
+              autoComplete="email"
+              placeholder="you@example.com"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </div>
+
+          {mode !== "reset" && (
+            <div className="field">
+              <label htmlFor="auth-password">Password</label>
+              <input
+                id="auth-password"
+                type="password"
+                className="input"
+                autoComplete={
+                  mode === "signin" ? "current-password" : "new-password"
+                }
+                placeholder={
+                  mode === "signup" ? "At least 6 characters" : "Your password"
+                }
+                minLength={mode === "signup" ? 6 : undefined}
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </div>
+          )}
+
+          {mode === "signin" && (
+            <div className="auth-row">
+              <button
+                type="button"
+                className="link-btn"
+                onClick={() => switchMode("reset")}
+              >
+                Forgot password?
+              </button>
+            </div>
+          )}
+
+          <button type="submit" className="btn full" disabled={busy}>
+            {busy
+              ? "Please wait…"
+              : mode === "signin"
+              ? "Sign in with Email"
+              : mode === "signup"
+              ? "Create Account"
+              : "Send Reset Link"}
+          </button>
+        </form>
+
+        <div className="auth-footer">
+          {mode === "reset" ? (
+            <button
+              type="button"
+              className="link-btn"
+              onClick={() => switchMode("signin")}
+            >
+              ← Back to sign in
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="link-btn muted"
+              onClick={onSkipGuest}
+            >
+              Continue without login (this device only)
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

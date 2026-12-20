@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>DSA Tracker · Apna College C++</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f5f1ff;--card:#fff;--tx:#241a3d;--mu:#6d5f8f;--ac:#7c3aed;--ac2:#a855f7;--bd:#e3d9fb}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#120b22;--card:#1d1235;--tx:#efe8ff;--mu:#a596c9;--bd:#33245a;--ac:#a855f7;--ac2:#c084fc}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:900px;margin:0 auto;padding:18px 14px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}h1{font-size:21px;margin:0}h1 span{color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-top:14px}
+.big{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.ring{--p:0;width:110px;height:110px;border-radius:50%;background:conic-gradient(var(--ac) calc(var(--p)*1%),var(--bd) 0);display:grid;place-items:center}
+.ring b{width:84px;height:84px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:24px}
+.bar{height:10px;border-radius:9px;background:var(--bd);overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2));width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;flex:1;min-width:260px}
+.st{background:var(--bg);border-radius:12px;padding:10px}.st small{color:var(--mu);display:block;font-size:12px}.st strong{font-size:17px}
+input,textarea,select,button{font:inherit;color:var(--tx)}
+input[type=number],input[type=search],select,textarea{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:7px 10px}
+button,.btn{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:8px 14px;cursor:pointer;text-decoration:none;font-size:14px}
+button.s,.btn.s{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.msg{font-size:13px;color:var(--mu);margin:6px 0 0}
+.v{border-bottom:1px solid var(--bd);padding:10px 0}.v:last-child{border:0}
+.vh{display:flex;gap:12px;align-items:center}.vh input{width:20px;height:20px;accent-color:var(--ac);flex:none}
+.th{width:128px;aspect-ratio:16/9;border-radius:8px;object-fit:cover;background:var(--bd);flex:none}
+.inf{flex:1;min-width:0}.inf .t{font-weight:600}.v.done .t{text-decoration:line-through;color:var(--mu)}
+.inf .d{color:var(--mu);font-size:12px;margin:2px 0 6px}.acts{display:flex;gap:6px;flex-wrap:wrap}.acts>*{padding:4px 10px;font-size:13px}
+.nb{margin-top:8px}.nb textarea{width:100%;min-height:90px}
+@media(max-width:520px){.th{width:96px}}
+#login{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:9;padding:20px}
+#login .card{max-width:380px;width:100%;text-align:center}
+</style></head><body>
+<div id="login"><div class="card"><div style="font-size:46px">🟣</div><h1>DSA <span>Tracker</span></h1>
+<p class="msg">Sign in to save your progress and notes, and pick up from any device.</p>
+<button id="gbtn" style="width:100%;padding:12px;margin-top:10px">Continue with Google</button>
+<p><a href="#" id="skip" class="msg">Use without login (this device only)</a></p><p class="msg" id="lerr"></p></div></div>
+
+<div class="w">
+<header><h1>🟣 <span>DSA</span> Tracker <small style="font-size:13px;color:var(--mu)" id="cnt"></small></h1>
+<div class="row"><span class="msg" id="who"></span><button class="s" id="out" hidden>Sign out</button></div></header>
+<div class="card big"><div class="ring" id="ring"><b id="pct">0%</b></div><div class="grid">
+<div class="st"><small>Videos done</small><strong id="sDone"></strong></div><div class="st"><small>Watched</small><strong id="sHrs"></strong></div>
+<div class="st"><small>Remaining</small><strong id="sRem"></strong></div><div class="st"><small>Today</small><strong id="sToday"></strong></div>
+<div class="st"><small>Streak</small><strong id="sStreak"></strong></div><div class="st"><small>Avg / active day</small><strong id="sAvg"></strong></div></div></div>
+<div class="card"><div class="bar"><i id="bar"></i></div>
+<div class="row" style="margin-top:12px"><span class="msg">I can watch</span><input type="number" id="goal" min="10" step="10" value="90" style="width:84px"><span class="msg">min per day</span></div>
+<p id="eta" style="margin:10px 0 0;font-weight:600"></p><p class="msg" id="eta2"></p>
+<div id="resume" style="margin-top:10px"></div></div>
+<div class="card"><div class="row"><input type="search" id="q" placeholder="Search videos or notes…" style="flex:1;min-width:140px">
+<select id="f"><option value="all">All</option><option value="todo">Pending</option><option value="done">Done</option><option value="notes">With notes</option></select></div>
+<p class="msg" id="src"></p><div id="list"></div></div></div>
+
+<script type="module">
+/* ====== 1. FILL THESE IN ====== */
+const FIREBASE_CONFIG = null; // paste your Firebase web config object here, e.g. {apiKey:"...",authDomain:"...",projectId:"...",appId:"..."}
+const YT_API_KEY = "";        // optional: YouTube Data API v3 key -> loads all 144 titles, thumbnails & durations automatically
+const PLAYLIST_ID = "PLfqMhTWNBTe137I_EPQd34TsgV6IO55pt";
+/* ================================ */
+const FB="https://www.gstatic.com/firebasejs/10.12.2/";
+const seed=[["VTLCoHnyACE","Lecture 1: Flowchart & Pseudocode + Installation",85.9],["Dxu7GKtdbnA","Lecture 2: Variable, Data Types & Operators",76.7],["qR9U6bKxJ7g","Lecture 3: Conditional Statements & Loops",94.6],["rga_q2N7vU8","Lecture 4: Patterns",91.1],["P08Z_NC8GuY","Lecture 5: Functions",49.2],["xpy5NXiBFvA","Binary Number System",45],["r-u4uh3QvsQ","Bitwise Operators, Data Type Modifiers & more",38.6],["8wmn7k1TTcI","Array Data Structure - Part 1",54.1],["NWg38xWYzEg","Vectors in C++ | Arrays Part 2 (Lecture 9)",40.1],["9IZYqostl2M","Kadane's Algorithm | Maximum Subarray Sum",23.5],["_xqIp2rj8bo","Majority Element | Moore's Voting Algorithm & Pair Sum",45],["PwKv8fOcriM","Time & Space Complexity",85.7],["WBzZCm46mFo","Buy and Sell Stock & Pow(X,N)",29.2],["EbkMABpP52U","Container with Most Water | Two Pointer (Leetcode 11)",45],["TW2m8m_FNJE","Product of Array Except Self (Leetcode 238)",45],["qYEjR6M0wSk","Pointers in C++ | In Detail",45],["TbbSJrY5GqQ","Binary Search Algorithm | Iterative & Recursive",45],["6WNZQBHWQJs","Search in Rotated Sorted Array (Leetcode 33)",45],["RjxD6UXGlhc","Peak Index in Mountain Array (Leetcode 852)",45],["qsbCBduIs40","Single Element in Sorted Array (Lecture 20)",45],["JRAByolWqhw","Book Allocation / Allocate Books Problem",45],["srsFN5OHBgw","Painter's Partition Problem (Lecture 22)",45],["7wOzDqsfXy0","Aggressive Cows Problem (Lecture 23)",45],["1jCFUv-Xlqo","Sorting: Bubble, Selection & Insertion Sort",45],["J48aGjfjYTI","Sort 0s, 1s & 2s | DNF Sorting (Leetcode 75)",33.7]].map(a=>({id:a[0],t:a[1],m:a[2]}));
+const $=id=>document.getElementById(id);
+let vids=seed,S={done:{},notes:{},goal:90},user=null,fs=null,saveT,openNotes=new Set();
+const fmt=m=>{m=Math.round(m);return m>=60?Math.floor(m/60)+"h "+(m%60)+"m":m+"m"};
+const day=t=>{const d=new Date(t);return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate()};
+const iso=s=>{const m=/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(s||"")||[];return (+m[1]||0)*60+(+m[2]||0)+(+m[3]||0)/60};
+function stats(){const dn=vids.filter(v=>S.done[v.id]),wm=dn.reduce((a,v)=>a+v.m,0),tm=vids.reduce((a,v)=>a+v.m,0),N=vids.length,p=N?dn.length/N*100:0;
+ $("cnt").textContent=N+" videos";$("pct").textContent=Math.round(p)+"%";$("ring").style.setProperty("--p",p);$("bar").style.width=p+"%";
+ $("sDone").textContent=dn.length+"/"+N;$("sHrs").textContent=fmt(wm);$("sRem").textContent=fmt(tm-wm);
+ const by={};dn.forEach(v=>{const k=day(S.done[v.id]);by[k]=(by[k]||0)+v.m});
+ const td=dn.filter(v=>day(S.done[v.id])==day(Date.now()));$("sToday").textContent=td.length+" · "+fmt(td.reduce((a,v)=>a+v.m,0));
+ let st=0,d=new Date();if(!by[day(d)])d.setDate(d.getDate()-1);while(by[day(d)]){st++;d.setDate(d.getDate()-1)}$("sStreak").textContent=st+" day"+(st==1?"":"s");
+ const ad=Object.keys(by).length,avg=ad?wm/ad:0;$("sAvg").textContent=ad?fmt(avg):"–";
+ const rem=tm-wm,g=+S.goal||90;
+ if(rem<=0&&N){$("eta").textContent="🎉 Playlist complete!";$("eta2").textContent=""}else{const days=Math.ceil(rem/g),f=new Date();f.setDate(f.getDate()+days);
+  $("eta").textContent="At "+g+" min/day: "+days+" days left (~"+f.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})+")";
+  $("eta2").textContent=ad?"At your real pace ("+fmt(avg)+"/active day): about "+Math.ceil(rem/avg)+" days.":"Tick some videos to see your real pace."}
+ const nx=vids.find(v=>!S.done[v.id]),R=$("resume");R.textContent="";
+ if(nx){const a=document.createElement("a");a.className="btn";a.target="_blank";a.rel="noopener";a.href="https://www.youtube.com/watch?v="+nx.id+"&list="+PLAYLIST_ID;a.textContent="▶ Continue: "+nx.t;R.append(a)}}
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function draw(){const q=$("q").value.toLowerCase(),f=$("f").value,L=$("list");L.textContent="";
+ vids.forEach((v,i)=>{const dn=!!S.done[v.id],nt=S.notes[v.id]||"";
+  if(f=="done"&&!dn||f=="todo"&&dn||f=="notes"&&!nt)return;if(q&&!(v.t.toLowerCase().includes(q)||nt.toLowerCase().includes(q)))return;
+  const r=el("div","v"+(dn?" done":"")),h=el("div","vh"),c=el("input");c.type="checkbox";c.checked=dn;
+  const th=el("img","th");th.loading="lazy";th.alt="";th.src="https://img.youtube.com/vi/"+v.id+"/mqdefault.jpg";
+  const inf=el("div","inf");inf.append(el("div","t",(i+1)+". "+v.t),el("div","d",fmt(v.m)+(nt?" · 📝 has notes":"")));
+  const acts=el("div","acts"),w=el("a","btn s","▶ Watch");w.target="_blank";w.rel="noopener";w.href="https://www.youtube.com/watch?v="+v.id+"&list="+PLAYLIST_ID;
+  const nb=el("button","s","📝 Notes");acts.append(w,nb);inf.append(acts);h.append(c,th,inf);r.append(h);
+  c.onchange=()=>{if(c.checked)S.done[v.id]=Date.now();else delete S.done[v.id];commit()};
+  const box=el("div","nb");box.hidden=!openNotes.has(v.id);const ta=el("textarea");ta.value=nt;ta.placeholder="Your notes for this video…";
+  const sv=el("button",null,"Save notes"),ms=el("span","msg","");sv.onclick=()=>{const t=ta.value.trim();if(t)S.notes[v.id]=t;else delete S.notes[v.id];commit(true);ms.textContent="Saved ✓"};
+  const rw=el("div","row");rw.style.marginTop="6px";rw.append(sv,ms);box.append(ta,rw);r.append(box);
+  nb.onclick=()=>{box.hidden=!box.hidden;box.hidden?openNotes.delete(v.id):openNotes.add(v.id)};L.append(r)});
+ if(!L.children.length)L.append(el("p","msg","Nothing here."))}
+function commit(keep){stats();if(!keep)draw();else draw();try{localStorage.setItem("dsa2-"+(user?user.uid:"guest"),JSON.stringify(S))}catch(e){}
+ clearTimeout(saveT);saveT=setTimeout(()=>{if(fs&&user)fs.set(S)},600)}
+$("q").oninput=draw;$("f").onchange=draw;$("goal").onchange=e=>{S.goal=+e.target.value||90;commit()};
+function adopt(o){if(o){S=Object.assign({done:{},notes:{},goal:90},o)}$("goal").value=S.goal;stats();draw()}
+async function loadPlaylist(){let c=null;try{c=JSON.parse(localStorage.getItem("dsa2-pl"))}catch(e){}
+ if(c&&c.length>25){vids=c;$("src").textContent="Playlist loaded from cache.";return}
+ if(!YT_API_KEY){$("src").textContent="Showing the 25 verified videos. Add a YouTube API key in the file to load all 144 titles, thumbnails & durations.";return}
+ try{let items=[],tok="";do{const r=await(await fetch("https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50&playlistId="+PLAYLIST_ID+"&key="+YT_API_KEY+(tok?"&pageToken="+tok:""))).json();
+  if(r.error)throw new Error(r.error.message);items=items.concat(r.items.filter(x=>x.snippet.title!=="Private video"&&x.snippet.title!=="Deleted video").map(x=>({id:x.snippet.resourceId.videoId,t:x.snippet.title,m:45})));tok=r.nextPageToken}while(tok);
+  for(let i=0;i<items.length;i+=50){const ids=items.slice(i,i+50).map(x=>x.id).join(",");const r=await(await fetch("https://www.googleapis.com/youtube/v3/videos?part=contentDetails&id="+ids+"&key="+YT_API_KEY)).json();
+   (r.items||[]).forEach(d=>{const v=items.find(x=>x.id==d.id);if(v)v.m=iso(d.contentDetails.duration)})}
+  vids=items;localStorage.setItem("dsa2-pl",JSON.stringify(items));$("src").textContent="Loaded "+items.length+" videos from YouTube."}
+ catch(e){$("src").textContent="YouTube load failed ("+e.message+"). Showing the built-in 25."}}
+function start(u){user=u;$("login").hidden=true;$("who").textContent=u?u.displayName||u.email:"Guest · this device only";$("out").hidden=!u;
+ let loc=null;try{loc=JSON.parse(localStorage.getItem("dsa2-"+(u?u.uid:"guest")))}catch(e){}adopt(loc);loadPlaylist().then(()=>{stats();draw()})}
+async function boot(){
+ $("skip").onclick=e=>{e.preventDefault();start(null)};
+ if(!FIREBASE_CONFIG){$("gbtn").onclick=()=>{$("lerr").textContent="Firebase isn't configured yet — paste your config in the file. You can still use it without login."};return}
+ try{const {initializeApp}=await import(FB+"firebase-app.js"),A=await import(FB+"firebase-auth.js"),D=await import(FB+"firebase-firestore.js");
+  const app=initializeApp(FIREBASE_CONFIG),auth=A.getAuth(app),db=D.getFirestore(app);
+  $("gbtn").onclick=()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()).catch(e=>$("lerr").textContent=e.message);
+  $("out").onclick=()=>A.signOut(auth);
+  A.onAuthStateChanged(auth,u=>{if(!u){fs=null;$("login").hidden=false;$("out").hidden=true;return}
+   const ref=D.doc(db,"users",u.uid);fs={set:s=>D.setDoc(ref,s)};start(u);
+   D.onSnapshot(ref,sn=>{if(sn.exists()&&!sn.metadata.hasPendingWrites){adopt(sn.data());try{localStorage.setItem("dsa2-"+u.uid,JSON.stringify(S))}catch(e){}}})})}
+ catch(e){$("lerr").textContent="Firebase failed to load: "+e.message}}
+boot();
+</script></body></html>

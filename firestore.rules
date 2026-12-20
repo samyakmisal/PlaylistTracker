@@ -1,0 +1,107 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file assumes the following data structure:
+//
+// Collection: users
+// Document ID: {userId} (must match authenticated Firebase Auth request.auth.uid)
+// Fields (all required; no extraneous fields allowed):
+//   - done: map (required, size <= 500)
+//       Keys are YouTube video IDs; values are completion timestamps (ms since epoch).
+//       Note: CEL cannot iterate arbitrary dynamic map keys/values, so key format
+//       and per-entry numeric value types cannot be enforced in rules without
+//       moving entries to a fixed-schema subcollection.
+//   - notes: map (required, size <= 500)
+//       Keys are YouTube video IDs; values are user note strings (capped at 5000
+//       chars client-side). Same CEL dynamic-map limitation applies; Firestore's
+//       1 MiB document size limit acts as a hard backstop.
+//   - goal: number (int or float, required, 10 <= goal <= 720)
+//       Daily study goal in minutes.
+//   - updatedAt: number (int or float, required, 0 <= updatedAt <= 9007199254740991)
+//       Client-side last-updated epoch timestamp in milliseconds (JS safe integer ceiling).
+//
+// Access Model:
+//   - Private per-user progress document. Only the authenticated owner can
+//     get, create, update, or delete /users/{userId}.
+//   - Listing /users is explicitly disallowed to prevent user enumeration.
+//   - All other collections and subcollections are denied by default.
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the request is from an authenticated user.
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user owns the path identified by userId.
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Check if a value is a numeric type (int or float).
+    function isNumber(value) {
+      return value is int || value is float;
+    }
+
+    // Verify a map contains exactly the allowed and required keys.
+    function hasExactKeys(data, allowedKeys) {
+      return data.keys().hasAll(allowedKeys) &&
+             data.keys().hasOnly(allowedKeys);
+    }
+
+    // ===============================================================
+    // Domain Validators (enforced on BOTH create and update)
+    // ===============================================================
+
+    function isValidProgress(data) {
+      return hasExactKeys(data, ['done', 'notes', 'goal', 'updatedAt']) &&
+             // Map type and entry-count bounds (prevents unbounded key bloat)
+             data.done is map &&
+             data.done.size() <= 500 &&
+             data.notes is map &&
+             data.notes.size() <= 500 &&
+             // Daily goal in minutes: finite number in [10, 720] (also rejects NaN/Infinity)
+             isNumber(data.goal) &&
+             data.goal >= 10 &&
+             data.goal <= 720 &&
+             // Non-negative finite ms timestamp (rejects NaN, negatives, and +Infinity)
+             isNumber(data.updatedAt) &&
+             data.updatedAt >= 0 &&
+             data.updatedAt <= 9007199254740991;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      // Only the document owner may read their own progress document.
+      allow get: if isOwner(userId);
+
+      // Disallow collection queries to prevent user enumeration.
+      allow list: if false;
+
+      // Owner may create or update only when the full resulting document is valid.
+      allow create: if isOwner(userId) && isValidProgress(request.resource.data);
+      allow update: if isOwner(userId) && isValidProgress(request.resource.data);
+
+      // Owner may delete their own progress document.
+      allow delete: if isOwner(userId);
+    }
+
+    // Default deny all other documents and subcollections.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

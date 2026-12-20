@@ -1,0 +1,1162 @@
+{
+  "playlistId": "PLfqMhTWNBTe137I_EPQd34TsgV6IO55pt",
+  "title": "Complete C++ DSA Course | Data Structures & Algorithms Playlist",
+  "channel": "Apna College",
+  "videoCount": 144,
+  "totalDurationSec": 250678,
+  "updatedAt": "2026-12-20T07:37:51.896Z",
+  "videos": [
+    {
+      "index": 1,
+      "id": "VTLCoHnyACE",
+      "title": "Lecture 1 : Flowchart & Pseudocode + Installation | DSA Series by Shradha Khapra Ma'am | C++",
+      "durationSec": 5152,
+      "durationMin": 85.87,
+      "thumbnail": "https://i.ytimg.com/vi/VTLCoHnyACE/mqdefault.jpg"
+    },
+    {
+      "index": 2,
+      "id": "Dxu7GKtdbnA",
+      "title": "Lecture 2 : Variable, Data Types & Operators | DSA Series by Shradha Ma'am | C++",
+      "durationSec": 4604,
+      "durationMin": 76.73,
+      "thumbnail": "https://i.ytimg.com/vi/Dxu7GKtdbnA/mqdefault.jpg"
+    },
+    {
+      "index": 3,
+      "id": "qR9U6bKxJ7g",
+      "title": "Lecture 3: Conditional Statements & Loops | DSA Series by Shradha Ma'am | C++",
+      "durationSec": 5679,
+      "durationMin": 94.65,
+      "thumbnail": "https://i.ytimg.com/vi/qR9U6bKxJ7g/mqdefault.jpg"
+    },
+    {
+      "index": 4,
+      "id": "rga_q2N7vU8",
+      "title": "Lecture 4: Patterns | DSA Series by Shradha Khapra Ma'am | C++",
+      "durationSec": 5467,
+      "durationMin": 91.12,
+      "thumbnail": "https://i.ytimg.com/vi/rga_q2N7vU8/mqdefault.jpg"
+    },
+    {
+      "index": 5,
+      "id": "P08Z_NC8GuY",
+      "title": "Lecture 5: Functions | DSA Series by Shradha Khapra Ma'am | C++",
+      "durationSec": 2953,
+      "durationMin": 49.22,
+      "thumbnail": "https://i.ytimg.com/vi/P08Z_NC8GuY/mqdefault.jpg"
+    },
+    {
+      "index": 6,
+      "id": "xpy5NXiBFvA",
+      "title": "Binary Number System | DSA Series by Shradha Khapra Ma'am | C++",
+      "durationSec": 2240,
+      "durationMin": 37.33,
+      "thumbnail": "https://i.ytimg.com/vi/xpy5NXiBFvA/mqdefault.jpg"
+    },
+    {
+      "index": 7,
+      "id": "r-u4uh3QvsQ",
+      "title": "Bitwise Operators, Data Type Modifiers & more | DSA Series by Shradha Khapra Ma'am | C++",
+      "durationSec": 2313,
+      "durationMin": 38.55,
+      "thumbnail": "https://i.ytimg.com/vi/r-u4uh3QvsQ/mqdefault.jpg"
+    },
+    {
+      "index": 8,
+      "id": "8wmn7k1TTcI",
+      "title": "Array Data Structure - Part1 | DSA Series by Shradha Khapra Ma'am | C++",
+      "durationSec": 3247,
+      "durationMin": 54.12,
+      "thumbnail": "https://i.ytimg.com/vi/8wmn7k1TTcI/mqdefault.jpg"
+    },
+    {
+      "index": 9,
+      "id": "NWg38xWYzEg",
+      "title": "Vectors in C++ | Arrays Part 2 | DSA Series by Shradha Ma'am | Lecture 9",
+      "durationSec": 2406,
+      "durationMin": 40.1,
+      "thumbnail": "https://i.ytimg.com/vi/NWg38xWYzEg/mqdefault.jpg"
+    },
+    {
+      "index": 10,
+      "id": "9IZYqostl2M",
+      "title": "Kadane's Algorithm | Maximum Subarray Sum | DSA Series by Shradha Ma'am",
+      "durationSec": 1409,
+      "durationMin": 23.48,
+      "thumbnail": "https://i.ytimg.com/vi/9IZYqostl2M/mqdefault.jpg"
+    },
+    {
+      "index": 11,
+      "id": "_xqIp2rj8bo",
+      "title": "Majority Element | Brute- Better-Best Approach | Moore's Voting Algorithm | & Pair Sum",
+      "durationSec": 2350,
+      "durationMin": 39.17,
+      "thumbnail": "https://i.ytimg.com/vi/_xqIp2rj8bo/mqdefault.jpg"
+    },
+    {
+      "index": 12,
+      "id": "PwKv8fOcriM",
+      "title": "Time & Space Complexity - DSA Series by Shradha Ma'am",
+      "durationSec": 5141,
+      "durationMin": 85.68,
+      "thumbnail": "https://i.ytimg.com/vi/PwKv8fOcriM/mqdefault.jpg"
+    },
+    {
+      "index": 13,
+      "id": "WBzZCm46mFo",
+      "title": "Buy and Sell Stock Problem and Pow(X,N) Power exponential Problem - Leetcode | DSA Series",
+      "durationSec": 1750,
+      "durationMin": 29.17,
+      "thumbnail": "https://i.ytimg.com/vi/WBzZCm46mFo/mqdefault.jpg"
+    },
+    {
+      "index": 14,
+      "id": "EbkMABpP52U",
+      "title": "Container with Most Water Problem | Brute & Optimal Solution | Two Pointer Approach - Leetcode 11",
+      "durationSec": 1920,
+      "durationMin": 32,
+      "thumbnail": "https://i.ytimg.com/vi/EbkMABpP52U/mqdefault.jpg"
+    },
+    {
+      "index": 15,
+      "id": "TW2m8m_FNJE",
+      "title": "Product of Array Except Self | Brute to Optimal Solution | Leetcode 238",
+      "durationSec": 1770,
+      "durationMin": 29.5,
+      "thumbnail": "https://i.ytimg.com/vi/TW2m8m_FNJE/mqdefault.jpg"
+    },
+    {
+      "index": 16,
+      "id": "qYEjR6M0wSk",
+      "title": "Pointers in C++ | In Detail | DSA Series by Shradha Ma'am",
+      "durationSec": 2768,
+      "durationMin": 46.13,
+      "thumbnail": "https://i.ytimg.com/vi/qYEjR6M0wSk/mqdefault.jpg"
+    },
+    {
+      "index": 17,
+      "id": "TbbSJrY5GqQ",
+      "title": "Binary Search Algorithm - Iterative and Recursive Method | [Theory + Code] with Example",
+      "durationSec": 2656,
+      "durationMin": 44.27,
+      "thumbnail": "https://i.ytimg.com/vi/TbbSJrY5GqQ/mqdefault.jpg"
+    },
+    {
+      "index": 18,
+      "id": "6WNZQBHWQJs",
+      "title": "Search in Rotated Sorted Array | Binary Search | Leetcode 33",
+      "durationSec": 1170,
+      "durationMin": 19.5,
+      "thumbnail": "https://i.ytimg.com/vi/6WNZQBHWQJs/mqdefault.jpg"
+    },
+    {
+      "index": 19,
+      "id": "RjxD6UXGlhc",
+      "title": "Peak Index in Mountain Array | Binary Search | Leetcode 852",
+      "durationSec": 1414,
+      "durationMin": 23.57,
+      "thumbnail": "https://i.ytimg.com/vi/RjxD6UXGlhc/mqdefault.jpg"
+    },
+    {
+      "index": 20,
+      "id": "qsbCBduIs40",
+      "title": "Single Element in Sorted Array | Binary Search | DSA Series Lecture 20",
+      "durationSec": 1653,
+      "durationMin": 27.55,
+      "thumbnail": "https://i.ytimg.com/vi/qsbCBduIs40/mqdefault.jpg"
+    },
+    {
+      "index": 21,
+      "id": "JRAByolWqhw",
+      "title": "Book Allocation or Allocate Books Problem | DSA Series - Binary Search",
+      "durationSec": 1979,
+      "durationMin": 32.98,
+      "thumbnail": "https://i.ytimg.com/vi/JRAByolWqhw/mqdefault.jpg"
+    },
+    {
+      "index": 22,
+      "id": "srsFN5OHBgw",
+      "title": "Painter's Partition Problem | DSA Placement Series - Binary Search | Lecture 22",
+      "durationSec": 1664,
+      "durationMin": 27.73,
+      "thumbnail": "https://i.ytimg.com/vi/srsFN5OHBgw/mqdefault.jpg"
+    },
+    {
+      "index": 23,
+      "id": "7wOzDqsfXy0",
+      "title": "Aggressive Cows Problem | DSA Placement Series - Binary Search | Lecture 23",
+      "durationSec": 1812,
+      "durationMin": 30.2,
+      "thumbnail": "https://i.ytimg.com/vi/7wOzDqsfXy0/mqdefault.jpg"
+    },
+    {
+      "index": 24,
+      "id": "1jCFUv-Xlqo",
+      "title": "Sorting Algorithms | Bubble Sort, Selection Sort & Insertion Sort | DSA Series by Shradha Ma'am",
+      "durationSec": 2073,
+      "durationMin": 34.55,
+      "thumbnail": "https://i.ytimg.com/vi/1jCFUv-Xlqo/mqdefault.jpg"
+    },
+    {
+      "index": 25,
+      "id": "J48aGjfjYTI",
+      "title": "Sort an Array of 0s, 1s & 2s | DNF Sorting Algorithm | Leetcode 75",
+      "durationSec": 2019,
+      "durationMin": 33.65,
+      "thumbnail": "https://i.ytimg.com/vi/J48aGjfjYTI/mqdefault.jpg"
+    },
+    {
+      "index": 26,
+      "id": "-1cLK6PaLsQ",
+      "title": "Merge Sorted Arrays Problem and Next Permutation Problem | DSA Series",
+      "durationSec": 2629,
+      "durationMin": 43.82,
+      "thumbnail": "https://i.ytimg.com/vi/-1cLK6PaLsQ/mqdefault.jpg"
+    },
+    {
+      "index": 27,
+      "id": "okhdtEk1iKk",
+      "title": "C++ STL Complete Tutorial | Standard Template Library - One Shot",
+      "durationSec": 5240,
+      "durationMin": 87.33,
+      "thumbnail": "https://i.ytimg.com/vi/okhdtEk1iKk/mqdefault.jpg"
+    },
+    {
+      "index": 28,
+      "id": "varXreLWPRo",
+      "title": "How to setup C++ compiler on Mac ? | Software Installation for Mac users",
+      "durationSec": 100,
+      "durationMin": 1.67,
+      "thumbnail": "https://i.ytimg.com/vi/varXreLWPRo/mqdefault.jpg"
+    },
+    {
+      "index": 29,
+      "id": "MOSjYaVymcU",
+      "title": "Strings & Character Arrays in C++  -  Part 1 | DSA Placement Series",
+      "durationSec": 1803,
+      "durationMin": 30.05,
+      "thumbnail": "https://i.ytimg.com/vi/MOSjYaVymcU/mqdefault.jpg"
+    },
+    {
+      "index": 30,
+      "id": "dSRFgEs3a6A",
+      "title": "Valid Palindrome & Remove all Occurrences | Strings Part 2 | DSA Placement Series",
+      "durationSec": 1442,
+      "durationMin": 24.03,
+      "thumbnail": "https://i.ytimg.com/vi/dSRFgEs3a6A/mqdefault.jpg"
+    },
+    {
+      "index": 31,
+      "id": "VXewy91P0S4",
+      "title": "Strings - Part 3 | Permutation in String | DSA Placement Series",
+      "durationSec": 1301,
+      "durationMin": 21.68,
+      "thumbnail": "https://i.ytimg.com/vi/VXewy91P0S4/mqdefault.jpg"
+    },
+    {
+      "index": 32,
+      "id": "RitppzIdMCo",
+      "title": "Strings - Part 4 | Reverse Words in String | DSA Placement Series",
+      "durationSec": 882,
+      "durationMin": 14.7,
+      "thumbnail": "https://i.ytimg.com/vi/RitppzIdMCo/mqdefault.jpg"
+    },
+    {
+      "index": 33,
+      "id": "cAB15h6-sWA",
+      "title": "String Compression problem - Lecture 32 | Leetcode 443",
+      "durationSec": 1169,
+      "durationMin": 19.48,
+      "thumbnail": "https://i.ytimg.com/vi/cAB15h6-sWA/mqdefault.jpg"
+    },
+    {
+      "index": 34,
+      "id": "Y4KdgqV1IqA",
+      "title": "Maths for DSA - One Shot | Euclid's Algorithm | Sieve of Eratosthenes | Modular Arithmetics",
+      "durationSec": 3348,
+      "durationMin": 55.8,
+      "thumbnail": "https://i.ytimg.com/vi/Y4KdgqV1IqA/mqdefault.jpg"
+    },
+    {
+      "index": 35,
+      "id": "lBL8327gq8I",
+      "title": "2D Arrays in C++ | Part 1 | DSA Series by Shradha Ma'am",
+      "durationSec": 2251,
+      "durationMin": 37.52,
+      "thumbnail": "https://i.ytimg.com/vi/lBL8327gq8I/mqdefault.jpg"
+    },
+    {
+      "index": 36,
+      "id": "LEFFjgt5i6w",
+      "title": "Search a 2D Matrix - Variation I & II | 2D Arrays - Part 2 | DSA Series by Shradha Ma'am",
+      "durationSec": 2263,
+      "durationMin": 37.72,
+      "thumbnail": "https://i.ytimg.com/vi/LEFFjgt5i6w/mqdefault.jpg"
+    },
+    {
+      "index": 37,
+      "id": "XMpdvwUObho",
+      "title": "Spiral Matrix | 2D Arrays - Part 3 | Leetcode 54 | DSA Series by Shradha Ma'am",
+      "durationSec": 1473,
+      "durationMin": 24.55,
+      "thumbnail": "https://i.ytimg.com/vi/XMpdvwUObho/mqdefault.jpg"
+    },
+    {
+      "index": 38,
+      "id": "0Fxc_jKj2vo",
+      "title": "Two Sum | Find Duplicate | Find Repeating & Missing Values | Hashing Problems",
+      "durationSec": 3210,
+      "durationMin": 53.5,
+      "thumbnail": "https://i.ytimg.com/vi/0Fxc_jKj2vo/mqdefault.jpg"
+    },
+    {
+      "index": 39,
+      "id": "K-RsltkN63w",
+      "title": "3 Sum | Brute, Better & Optimized Approach with Codes | Leetcode 15",
+      "durationSec": 2623,
+      "durationMin": 43.72,
+      "thumbnail": "https://i.ytimg.com/vi/K-RsltkN63w/mqdefault.jpg"
+    },
+    {
+      "index": 40,
+      "id": "X6sL8JTROLY",
+      "title": "4 Sum Problem | Optimal Approach | DSA Series by Shradha Ma'am",
+      "durationSec": 1382,
+      "durationMin": 23.03,
+      "thumbnail": "https://i.ytimg.com/vi/X6sL8JTROLY/mqdefault.jpg"
+    },
+    {
+      "index": 41,
+      "id": "KDH4mhFVvHw",
+      "title": "Subarray Sum Equals K | Brute-Better-Optimal approach",
+      "durationSec": 2085,
+      "durationMin": 34.75,
+      "thumbnail": "https://i.ytimg.com/vi/KDH4mhFVvHw/mqdefault.jpg"
+    },
+    {
+      "index": 42,
+      "id": "9OsMG4fI4OY",
+      "title": "Recursion Tutorial - Basics to Advanced | Part 1",
+      "durationSec": 2782,
+      "durationMin": 46.37,
+      "thumbnail": "https://i.ytimg.com/vi/9OsMG4fI4OY/mqdefault.jpg"
+    },
+    {
+      "index": 43,
+      "id": "4iT-GhvSKzc",
+      "title": "Recursion Part 2 : Fibonacci numbers problem, Binary search problem, Find if array sorted problem",
+      "durationSec": 2490,
+      "durationMin": 41.5,
+      "thumbnail": "https://i.ytimg.com/vi/4iT-GhvSKzc/mqdefault.jpg"
+    },
+    {
+      "index": 44,
+      "id": "pNzljlzDCiI",
+      "title": "Recursion Part 3 : Backtracking in Detail | Print all Subsets | Subsets II",
+      "durationSec": 2540,
+      "durationMin": 42.33,
+      "thumbnail": "https://i.ytimg.com/vi/pNzljlzDCiI/mqdefault.jpg"
+    },
+    {
+      "index": 45,
+      "id": "N4gJDGdhpLw",
+      "title": "Permutations of an Array/String | Recursion & Backtracking",
+      "durationSec": 1375,
+      "durationMin": 22.92,
+      "thumbnail": "https://i.ytimg.com/vi/N4gJDGdhpLw/mqdefault.jpg"
+    },
+    {
+      "index": 46,
+      "id": "BdSJnIdR-4s",
+      "title": "N-Queens Problem | using Backtracking | Leetcode Hard",
+      "durationSec": 1466,
+      "durationMin": 24.43,
+      "thumbnail": "https://i.ytimg.com/vi/BdSJnIdR-4s/mqdefault.jpg"
+    },
+    {
+      "index": 47,
+      "id": "70cP3qtJp-s",
+      "title": "Sudoku Solver Problem | using Backtracking | Leetcode Hard",
+      "durationSec": 1618,
+      "durationMin": 26.97,
+      "thumbnail": "https://i.ytimg.com/vi/70cP3qtJp-s/mqdefault.jpg"
+    },
+    {
+      "index": 48,
+      "id": "D8Yze9CDDAw",
+      "title": "Rat in a Maze Problem | Backtracking",
+      "durationSec": 1965,
+      "durationMin": 32.75,
+      "thumbnail": "https://i.ytimg.com/vi/D8Yze9CDDAw/mqdefault.jpg"
+    },
+    {
+      "index": 49,
+      "id": "jkgZw2WEaqA",
+      "title": "Combination Sum Problem | Recursion & Backtracking",
+      "durationSec": 1415,
+      "durationMin": 23.58,
+      "thumbnail": "https://i.ytimg.com/vi/jkgZw2WEaqA/mqdefault.jpg"
+    },
+    {
+      "index": 50,
+      "id": "aZ0B1eWkSVU",
+      "title": "Palindrome Partitioning Problem | Recursion & Backtracking",
+      "durationSec": 1244,
+      "durationMin": 20.73,
+      "thumbnail": "https://i.ytimg.com/vi/aZ0B1eWkSVU/mqdefault.jpg"
+    },
+    {
+      "index": 51,
+      "id": "cQDtOBTy7_Y",
+      "title": "Merge Sort Algorithm | Recursion & Backtracking",
+      "durationSec": 1924,
+      "durationMin": 32.07,
+      "thumbnail": "https://i.ytimg.com/vi/cQDtOBTy7_Y/mqdefault.jpg"
+    },
+    {
+      "index": 52,
+      "id": "SBQfXK7q5K4",
+      "title": "One Major update & reaching 1000M views",
+      "durationSec": 230,
+      "durationMin": 3.83,
+      "thumbnail": "https://i.ytimg.com/vi/SBQfXK7q5K4/mqdefault.jpg"
+    },
+    {
+      "index": 53,
+      "id": "8MNB0Mba_Dc",
+      "title": "Quick Sort Algorithm - Lecture 51 of Complete DSA Placement Series",
+      "durationSec": 1583,
+      "durationMin": 26.38,
+      "thumbnail": "https://i.ytimg.com/vi/8MNB0Mba_Dc/mqdefault.jpg"
+    },
+    {
+      "index": 54,
+      "id": "ynnWDBTdVi0",
+      "title": "Count Inversions Problem | Brute and Optimal",
+      "durationSec": 1473,
+      "durationMin": 24.55,
+      "thumbnail": "https://i.ytimg.com/vi/ynnWDBTdVi0/mqdefault.jpg"
+    },
+    {
+      "index": 55,
+      "id": "Sp1jzttFVdE",
+      "title": "KNIGHTS TOUR Problem - Backtracking | Leetcode 2596",
+      "durationSec": 1352,
+      "durationMin": 22.53,
+      "thumbnail": "https://i.ytimg.com/vi/Sp1jzttFVdE/mqdefault.jpg"
+    },
+    {
+      "index": 56,
+      "id": "mlIUKyZIUUU",
+      "title": "OOPs Tutorial in One Shot | Object Oriented Programming | in C++ Language | for Placement Interviews",
+      "durationSec": 7463,
+      "durationMin": 124.38,
+      "thumbnail": "https://i.ytimg.com/vi/mlIUKyZIUUU/mqdefault.jpg"
+    },
+    {
+      "index": 57,
+      "id": "LyuuqCVkP5I",
+      "title": "Introduction to Linked List | Data Structures & Algorithms",
+      "durationSec": 3043,
+      "durationMin": 50.72,
+      "thumbnail": "https://i.ytimg.com/vi/LyuuqCVkP5I/mqdefault.jpg"
+    },
+    {
+      "index": 58,
+      "id": "R-CKBYnOv1U",
+      "title": "Reverse a Linked List | DSA Series by @shradhaKD",
+      "durationSec": 629,
+      "durationMin": 10.48,
+      "thumbnail": "https://i.ytimg.com/vi/R-CKBYnOv1U/mqdefault.jpg"
+    },
+    {
+      "index": 59,
+      "id": "nzaHG0dme4g",
+      "title": "Middle of a Linked List | DSA Series by @shradhaKD",
+      "durationSec": 632,
+      "durationMin": 10.53,
+      "thumbnail": "https://i.ytimg.com/vi/nzaHG0dme4g/mqdefault.jpg"
+    },
+    {
+      "index": 60,
+      "id": "-1E8ZMS0gSs",
+      "title": "Detect & Remove Cycle in Linked List | DSA Series by @shradhaKD",
+      "durationSec": 1824,
+      "durationMin": 30.4,
+      "thumbnail": "https://i.ytimg.com/vi/-1E8ZMS0gSs/mqdefault.jpg"
+    },
+    {
+      "index": 61,
+      "id": "f8RPIb-0DDE",
+      "title": "Merge Two Sorted Lists | DSA Series by @shradhaKD",
+      "durationSec": 761,
+      "durationMin": 12.68,
+      "thumbnail": "https://i.ytimg.com/vi/f8RPIb-0DDE/mqdefault.jpg"
+    },
+    {
+      "index": 62,
+      "id": "8ze7Zopdsaw",
+      "title": "Copy List with Random Pointer | DSA Series by @shradhaKD",
+      "durationSec": 1252,
+      "durationMin": 20.87,
+      "thumbnail": "https://i.ytimg.com/vi/8ze7Zopdsaw/mqdefault.jpg"
+    },
+    {
+      "index": 63,
+      "id": "bO5DasTsaRQ",
+      "title": "Doubly Linked List Tutorial",
+      "durationSec": 1936,
+      "durationMin": 32.27,
+      "thumbnail": "https://i.ytimg.com/vi/bO5DasTsaRQ/mqdefault.jpg"
+    },
+    {
+      "index": 64,
+      "id": "e6lZY5Yha8U",
+      "title": "Circular Linked List in Data Structures",
+      "durationSec": 2036,
+      "durationMin": 33.93,
+      "thumbnail": "https://i.ytimg.com/vi/e6lZY5Yha8U/mqdefault.jpg"
+    },
+    {
+      "index": 65,
+      "id": "I8b0rff5F9M",
+      "title": "Flatten a Doubly Linked List | Leetcode 430 | DSA Series by @shradhaKD",
+      "durationSec": 1487,
+      "durationMin": 24.78,
+      "thumbnail": "https://i.ytimg.com/vi/I8b0rff5F9M/mqdefault.jpg"
+    },
+    {
+      "index": 66,
+      "id": "-swgIiMIlJo",
+      "title": "Reverse Nodes in K-Group | Linked List",
+      "durationSec": 1239,
+      "durationMin": 20.65,
+      "thumbnail": "https://i.ytimg.com/vi/-swgIiMIlJo/mqdefault.jpg"
+    },
+    {
+      "index": 67,
+      "id": "wwbTMNVlFHQ",
+      "title": "Swap Nodes in Pairs | Linked List",
+      "durationSec": 1206,
+      "durationMin": 20.1,
+      "thumbnail": "https://i.ytimg.com/vi/wwbTMNVlFHQ/mqdefault.jpg"
+    },
+    {
+      "index": 68,
+      "id": "0X-fV-1ir9c",
+      "title": "Introduction to STACKS | Data Structures & Algorithms | Lecture 66",
+      "durationSec": 1331,
+      "durationMin": 22.18,
+      "thumbnail": "https://i.ytimg.com/vi/0X-fV-1ir9c/mqdefault.jpg"
+    },
+    {
+      "index": 69,
+      "id": "NlHupEeDXzY",
+      "title": "Valid Parentheses | Stack | Lecture 67",
+      "durationSec": 985,
+      "durationMin": 16.42,
+      "thumbnail": "https://i.ytimg.com/vi/NlHupEeDXzY/mqdefault.jpg"
+    },
+    {
+      "index": 70,
+      "id": "01vBuZyMfqk",
+      "title": "Stock Span Problem | Optimal Solution",
+      "durationSec": 1589,
+      "durationMin": 26.48,
+      "thumbnail": "https://i.ytimg.com/vi/01vBuZyMfqk/mqdefault.jpg"
+    },
+    {
+      "index": 71,
+      "id": "NKbExYwvjb0",
+      "title": "Next Greater Element | Optimal Solution & Code",
+      "durationSec": 1412,
+      "durationMin": 23.53,
+      "thumbnail": "https://i.ytimg.com/vi/NKbExYwvjb0/mqdefault.jpg"
+    },
+    {
+      "index": 72,
+      "id": "WnjUfBn9nZM",
+      "title": "Previous Smaller Element | Optimal Solution & Code",
+      "durationSec": 564,
+      "durationMin": 9.4,
+      "thumbnail": "https://i.ytimg.com/vi/WnjUfBn9nZM/mqdefault.jpg"
+    },
+    {
+      "index": 73,
+      "id": "wHDm-N2m2XY",
+      "title": "Design a Min Stack | Optimal Solution & Code",
+      "durationSec": 1474,
+      "durationMin": 24.57,
+      "thumbnail": "https://i.ytimg.com/vi/wHDm-N2m2XY/mqdefault.jpg"
+    },
+    {
+      "index": 74,
+      "id": "ysy1o-QEj3k",
+      "title": "Largest Rectangle in Histogram | Best Solution & Code",
+      "durationSec": 1976,
+      "durationMin": 32.93,
+      "thumbnail": "https://i.ytimg.com/vi/ysy1o-QEj3k/mqdefault.jpg"
+    },
+    {
+      "index": 75,
+      "id": "If--3pm9K3U",
+      "title": "L73. Next Greater Element - II | Stack & Queue",
+      "durationSec": 1204,
+      "durationMin": 20.07,
+      "thumbnail": "https://i.ytimg.com/vi/If--3pm9K3U/mqdefault.jpg"
+    },
+    {
+      "index": 76,
+      "id": "UHHp8USwx4M",
+      "title": "L74. Trapping Rainwater Problem | Optimal Solution & Code",
+      "durationSec": 1850,
+      "durationMin": 30.83,
+      "thumbnail": "https://i.ytimg.com/vi/UHHp8USwx4M/mqdefault.jpg"
+    },
+    {
+      "index": 77,
+      "id": "OZPmEA_8FM8",
+      "title": "L75. The Celebrity Problem | Stack & Queue",
+      "durationSec": 911,
+      "durationMin": 15.18,
+      "thumbnail": "https://i.ytimg.com/vi/OZPmEA_8FM8/mqdefault.jpg"
+    },
+    {
+      "index": 78,
+      "id": "GsY6y0iPaHw",
+      "title": "L76. Implement LRU Cache | Linked List",
+      "durationSec": 2134,
+      "durationMin": 35.57,
+      "thumbnail": "https://i.ytimg.com/vi/GsY6y0iPaHw/mqdefault.jpg"
+    },
+    {
+      "index": 79,
+      "id": "Khf9v67Ya30",
+      "title": "New Chapter : Queue Data Structure",
+      "durationSec": 1135,
+      "durationMin": 18.92,
+      "thumbnail": "https://i.ytimg.com/vi/Khf9v67Ya30/mqdefault.jpg"
+    },
+    {
+      "index": 80,
+      "id": "4mKKolshFD0",
+      "title": "L78. Circular Queue in Data Strucuture",
+      "durationSec": 1117,
+      "durationMin": 18.62,
+      "thumbnail": "https://i.ytimg.com/vi/4mKKolshFD0/mqdefault.jpg"
+    },
+    {
+      "index": 81,
+      "id": "sFvP5Ois0CE",
+      "title": "L79. Implement Queue using Stack & Stack using Queue",
+      "durationSec": 947,
+      "durationMin": 15.78,
+      "thumbnail": "https://i.ytimg.com/vi/sFvP5Ois0CE/mqdefault.jpg"
+    },
+    {
+      "index": 82,
+      "id": "sqyCBvEQN9c",
+      "title": "L80. First Unique Character in String | Easy - Leetcode387",
+      "durationSec": 803,
+      "durationMin": 13.38,
+      "thumbnail": "https://i.ytimg.com/vi/sqyCBvEQN9c/mqdefault.jpg"
+    },
+    {
+      "index": 83,
+      "id": "XwG5cozqfaM",
+      "title": "L81. Sliding Window Maximum | Queue",
+      "durationSec": 1882,
+      "durationMin": 31.37,
+      "thumbnail": "https://i.ytimg.com/vi/XwG5cozqfaM/mqdefault.jpg"
+    },
+    {
+      "index": 84,
+      "id": "SmTow5Ht4iU",
+      "title": "L82. Gas Station | Greedy Approach | Leetcode 134",
+      "durationSec": 1336,
+      "durationMin": 22.27,
+      "thumbnail": "https://i.ytimg.com/vi/SmTow5Ht4iU/mqdefault.jpg"
+    },
+    {
+      "index": 85,
+      "id": "eKJrXBCRuNQ",
+      "title": "Binary Trees in Data Structures | Tree Traversal | DSA Placement Series",
+      "durationSec": 4455,
+      "durationMin": 74.25,
+      "thumbnail": "https://i.ytimg.com/vi/eKJrXBCRuNQ/mqdefault.jpg"
+    },
+    {
+      "index": 86,
+      "id": "7tzHzN_Ehus",
+      "title": "L.84 Height of a Binary Tree | Count of Nodes in a Binary Tree",
+      "durationSec": 1389,
+      "durationMin": 23.15,
+      "thumbnail": "https://i.ytimg.com/vi/7tzHzN_Ehus/mqdefault.jpg"
+    },
+    {
+      "index": 87,
+      "id": "tumW7jsjv68",
+      "title": "L.85 Identical Tree (same tree) | Subtree of another Tree",
+      "durationSec": 1408,
+      "durationMin": 23.47,
+      "thumbnail": "https://i.ytimg.com/vi/tumW7jsjv68/mqdefault.jpg"
+    },
+    {
+      "index": 88,
+      "id": "aPyDPImR5UM",
+      "title": "L.86 Diameter of Binary Tree",
+      "durationSec": 1169,
+      "durationMin": 19.48,
+      "thumbnail": "https://i.ytimg.com/vi/aPyDPImR5UM/mqdefault.jpg"
+    },
+    {
+      "index": 89,
+      "id": "FGr-syrhvOA",
+      "title": "Top View of a Binary Tree | DSA Series : L.87",
+      "durationSec": 1179,
+      "durationMin": 19.65,
+      "thumbnail": "https://i.ytimg.com/vi/FGr-syrhvOA/mqdefault.jpg"
+    },
+    {
+      "index": 90,
+      "id": "ze4JO_ODl3w",
+      "title": "Kth Level of a Binary Tree | DSA Series : L.88",
+      "durationSec": 479,
+      "durationMin": 7.98,
+      "thumbnail": "https://i.ytimg.com/vi/ze4JO_ODl3w/mqdefault.jpg"
+    },
+    {
+      "index": 91,
+      "id": "oX5D0uKOMck",
+      "title": "Lowest Common Ancestor in Binary Tree | DSA Series : L.89",
+      "durationSec": 1100,
+      "durationMin": 18.33,
+      "thumbnail": "https://i.ytimg.com/vi/oX5D0uKOMck/mqdefault.jpg"
+    },
+    {
+      "index": 92,
+      "id": "33b1M980cCA",
+      "title": "Build Tree from Preorder & Inorder | DSA Series : L.90",
+      "durationSec": 1259,
+      "durationMin": 20.98,
+      "thumbnail": "https://i.ytimg.com/vi/33b1M980cCA/mqdefault.jpg"
+    },
+    {
+      "index": 93,
+      "id": "TY6kEejJEM0",
+      "title": "Transform to Sum Tree | DSA Series : L.91",
+      "durationSec": 521,
+      "durationMin": 8.68,
+      "thumbnail": "https://i.ytimg.com/vi/TY6kEejJEM0/mqdefault.jpg"
+    },
+    {
+      "index": 94,
+      "id": "AWJD__CfM6A",
+      "title": "Binary Tree Paths | DSA Series : L.92",
+      "durationSec": 601,
+      "durationMin": 10.02,
+      "thumbnail": "https://i.ytimg.com/vi/AWJD__CfM6A/mqdefault.jpg"
+    },
+    {
+      "index": 95,
+      "id": "rhz-csskg_A",
+      "title": "Maximum Width of Binary Tree | DSA Series : L.93",
+      "durationSec": 1269,
+      "durationMin": 21.15,
+      "thumbnail": "https://i.ytimg.com/vi/rhz-csskg_A/mqdefault.jpg"
+    },
+    {
+      "index": 96,
+      "id": "PUfADhkq1LI",
+      "title": "Morris Inorder Traversal | DSA Series : L.94",
+      "durationSec": 1072,
+      "durationMin": 17.87,
+      "thumbnail": "https://i.ytimg.com/vi/PUfADhkq1LI/mqdefault.jpg"
+    },
+    {
+      "index": 97,
+      "id": "dU2Z5HWSGM0",
+      "title": "Flatten Binary Tree to Linked List | DSA Series : L.95",
+      "durationSec": 943,
+      "durationMin": 15.72,
+      "thumbnail": "https://i.ytimg.com/vi/dU2Z5HWSGM0/mqdefault.jpg"
+    },
+    {
+      "index": 98,
+      "id": "RuF7dPfj27Q",
+      "title": "Binary Search Trees (BSTs) | DSA Series : L.96",
+      "durationSec": 2596,
+      "durationMin": 43.27,
+      "thumbnail": "https://i.ytimg.com/vi/RuF7dPfj27Q/mqdefault.jpg"
+    },
+    {
+      "index": 99,
+      "id": "0s6sCjs_4g0",
+      "title": "Sorted Array to Balanced BST | DSA Series : L.97",
+      "durationSec": 524,
+      "durationMin": 8.73,
+      "thumbnail": "https://i.ytimg.com/vi/0s6sCjs_4g0/mqdefault.jpg"
+    },
+    {
+      "index": 100,
+      "id": "dSBcCynP1nA",
+      "title": "Validate Binary Search Tree | DSA Series : L.98",
+      "durationSec": 761,
+      "durationMin": 12.68,
+      "thumbnail": "https://i.ytimg.com/vi/dSBcCynP1nA/mqdefault.jpg"
+    },
+    {
+      "index": 101,
+      "id": "WZmjRXF_Zi4",
+      "title": "Min Distance between BST Nodes | DSA Series : L.99",
+      "durationSec": 856,
+      "durationMin": 14.27,
+      "thumbnail": "https://i.ytimg.com/vi/WZmjRXF_Zi4/mqdefault.jpg"
+    },
+    {
+      "index": 102,
+      "id": "Kq4BbvIhj44",
+      "title": "Kth Smallest in BST | DSA Series : L.100",
+      "durationSec": 763,
+      "durationMin": 12.72,
+      "thumbnail": "https://i.ytimg.com/vi/Kq4BbvIhj44/mqdefault.jpg"
+    },
+    {
+      "index": 103,
+      "id": "ORxkZ12FrU4",
+      "title": "Lowest Common Ancestor in BST | DSA Series : L.101",
+      "durationSec": 749,
+      "durationMin": 12.48,
+      "thumbnail": "https://i.ytimg.com/vi/ORxkZ12FrU4/mqdefault.jpg"
+    },
+    {
+      "index": 104,
+      "id": "-n5Ur1wE5Jc",
+      "title": "Construct BST from Preorder | DSA Series : L.102",
+      "durationSec": 1150,
+      "durationMin": 19.17,
+      "thumbnail": "https://i.ytimg.com/vi/-n5Ur1wE5Jc/mqdefault.jpg"
+    },
+    {
+      "index": 105,
+      "id": "AiKZjCuy2k4",
+      "title": "Merge Two Binary Search Trees | DSA Series : L.103",
+      "durationSec": 999,
+      "durationMin": 16.65,
+      "thumbnail": "https://i.ytimg.com/vi/AiKZjCuy2k4/mqdefault.jpg"
+    },
+    {
+      "index": 106,
+      "id": "0KGzfij_SCk",
+      "title": "Recover BST | DSA Series : L.104",
+      "durationSec": 1443,
+      "durationMin": 24.05,
+      "thumbnail": "https://i.ytimg.com/vi/0KGzfij_SCk/mqdefault.jpg"
+    },
+    {
+      "index": 107,
+      "id": "Pr-HFxp7npk",
+      "title": "Largest BST in Binary Tree | DSA Series : L.105",
+      "durationSec": 1496,
+      "durationMin": 24.93,
+      "thumbnail": "https://i.ytimg.com/vi/Pr-HFxp7npk/mqdefault.jpg"
+    },
+    {
+      "index": 108,
+      "id": "a8VKpW1DsD8",
+      "title": "Populate Next Right Pointers in Each Node | DSA Series : L.106",
+      "durationSec": 672,
+      "durationMin": 11.2,
+      "thumbnail": "https://i.ytimg.com/vi/a8VKpW1DsD8/mqdefault.jpg"
+    },
+    {
+      "index": 109,
+      "id": "dS1bKglre3A",
+      "title": "BST Iterator | DSA Series : L.107",
+      "durationSec": 1036,
+      "durationMin": 17.27,
+      "thumbnail": "https://i.ytimg.com/vi/dS1bKglre3A/mqdefault.jpg"
+    },
+    {
+      "index": 110,
+      "id": "IHNkql1tAnk",
+      "title": "Inorder Predecessor & Successor in BST | DSA Series : L.108",
+      "durationSec": 1190,
+      "durationMin": 19.83,
+      "thumbnail": "https://i.ytimg.com/vi/IHNkql1tAnk/mqdefault.jpg"
+    },
+    {
+      "index": 111,
+      "id": "RpgyCJBbl5E",
+      "title": "Introduction to Graphs | Data Structure & Algorithms",
+      "durationSec": 1568,
+      "durationMin": 26.13,
+      "thumbnail": "https://i.ytimg.com/vi/RpgyCJBbl5E/mqdefault.jpg"
+    },
+    {
+      "index": 112,
+      "id": "scQITTLgFJo",
+      "title": "BFS Traversal in Graphs | Data Structure & Algorithms",
+      "durationSec": 1111,
+      "durationMin": 18.52,
+      "thumbnail": "https://i.ytimg.com/vi/scQITTLgFJo/mqdefault.jpg"
+    },
+    {
+      "index": 113,
+      "id": "3czYbhac160",
+      "title": "DFS Traversal in Graphs | Data Structure & Algorithms",
+      "durationSec": 843,
+      "durationMin": 14.05,
+      "thumbnail": "https://i.ytimg.com/vi/3czYbhac160/mqdefault.jpg"
+    },
+    {
+      "index": 114,
+      "id": "OZClCpPQDR4",
+      "title": "Detect a Cycle in Undirected Graph using DFS | Data Structure & Algorithms",
+      "durationSec": 1185,
+      "durationMin": 19.75,
+      "thumbnail": "https://i.ytimg.com/vi/OZClCpPQDR4/mqdefault.jpg"
+    },
+    {
+      "index": 115,
+      "id": "MIjOkApZ39g",
+      "title": "Detect a Cycle in Undirected Graph using BFS | Data Structure & Algorithms",
+      "durationSec": 1103,
+      "durationMin": 18.38,
+      "thumbnail": "https://i.ytimg.com/vi/MIjOkApZ39g/mqdefault.jpg"
+    },
+    {
+      "index": 116,
+      "id": "AME6baBpswY",
+      "title": "Number of Islands | Connected Components in Matrix | Leetcode 200",
+      "durationSec": 1025,
+      "durationMin": 17.08,
+      "thumbnail": "https://i.ytimg.com/vi/AME6baBpswY/mqdefault.jpg"
+    },
+    {
+      "index": 117,
+      "id": "RmXo5SWkhCs",
+      "title": "Rotting Oranges | Multi-source BFS | Leetcode 994",
+      "durationSec": 1582,
+      "durationMin": 26.37,
+      "thumbnail": "https://i.ytimg.com/vi/RmXo5SWkhCs/mqdefault.jpg"
+    },
+    {
+      "index": 118,
+      "id": "AcppN5XFt24",
+      "title": "Detect a Cycle in Directed Graph using DFS | Lecture 116",
+      "durationSec": 959,
+      "durationMin": 15.98,
+      "thumbnail": "https://i.ytimg.com/vi/AcppN5XFt24/mqdefault.jpg"
+    },
+    {
+      "index": 119,
+      "id": "0WIINUY12Yg",
+      "title": "Topological Sorting in Graph | using DFS | Lecture 117",
+      "durationSec": 958,
+      "durationMin": 15.97,
+      "thumbnail": "https://i.ytimg.com/vi/0WIINUY12Yg/mqdefault.jpg"
+    },
+    {
+      "index": 120,
+      "id": "37cJ38HadM4",
+      "title": "Course Schedule Problem | using Graph & Topological Sort",
+      "durationSec": 1074,
+      "durationMin": 17.9,
+      "thumbnail": "https://i.ytimg.com/vi/37cJ38HadM4/mqdefault.jpg"
+    },
+    {
+      "index": 121,
+      "id": "rZsgWxodGmM",
+      "title": "Course Schedule II Problem | using Graph & Topological Sort",
+      "durationSec": 1173,
+      "durationMin": 19.55,
+      "thumbnail": "https://i.ytimg.com/vi/rZsgWxodGmM/mqdefault.jpg"
+    },
+    {
+      "index": 122,
+      "id": "JI_e2RzARbM",
+      "title": "Flood Fill Algorithm | Graph Problem",
+      "durationSec": 910,
+      "durationMin": 15.17,
+      "thumbnail": "https://i.ytimg.com/vi/JI_e2RzARbM/mqdefault.jpg"
+    },
+    {
+      "index": 123,
+      "id": "BnQpaTZg6Sc",
+      "title": "Topological Sorting using Kahn's Algorithm | Graph  - DSA Lecture 121",
+      "durationSec": 1127,
+      "durationMin": 18.78,
+      "thumbnail": "https://i.ytimg.com/vi/BnQpaTZg6Sc/mqdefault.jpg"
+    },
+    {
+      "index": 124,
+      "id": "8gYBHjtjWBI",
+      "title": "Dijkstra's Algorithm - Single Source Shortest Path - Greedy Method",
+      "durationSec": 2120,
+      "durationMin": 35.33,
+      "thumbnail": "https://i.ytimg.com/vi/8gYBHjtjWBI/mqdefault.jpg"
+    },
+    {
+      "index": 125,
+      "id": "3rFHlbJ7qKc",
+      "title": "Bellman Ford Algorithm - Single Source Shortest Path - Dynamic Programming",
+      "durationSec": 1418,
+      "durationMin": 23.63,
+      "thumbnail": "https://i.ytimg.com/vi/3rFHlbJ7qKc/mqdefault.jpg"
+    },
+    {
+      "index": 126,
+      "id": "YlmU4gBgePA",
+      "title": "DSA Series Quick Update - 125 lectures | New DSA Sheet | DP, Heaps, Tries etc",
+      "durationSec": 384,
+      "durationMin": 6.4,
+      "thumbnail": "https://i.ytimg.com/vi/YlmU4gBgePA/mqdefault.jpg"
+    },
+    {
+      "index": 127,
+      "id": "Sflh1z6cIMk",
+      "title": "Prim's Algorithm - Minimum Spanning Tree in Graph",
+      "durationSec": 1567,
+      "durationMin": 26.12,
+      "thumbnail": "https://i.ytimg.com/vi/Sflh1z6cIMk/mqdefault.jpg"
+    },
+    {
+      "index": 128,
+      "id": "nnrjWxWMo3E",
+      "title": "Disjoint Set Union | With Rank/Size & Path Compression | Union Find",
+      "durationSec": 2044,
+      "durationMin": 34.07,
+      "thumbnail": "https://i.ytimg.com/vi/nnrjWxWMo3E/mqdefault.jpg"
+    },
+    {
+      "index": 129,
+      "id": "inoM6jwj1CA",
+      "title": "Kruskal's Algorithm - Minimum Spanning Tree in Graph",
+      "durationSec": 1747,
+      "durationMin": 29.12,
+      "thumbnail": "https://i.ytimg.com/vi/inoM6jwj1CA/mqdefault.jpg"
+    },
+    {
+      "index": 130,
+      "id": "J1yCPIP-K8s",
+      "title": "Number of Provinces | Graph Problem",
+      "durationSec": 755,
+      "durationMin": 12.58,
+      "thumbnail": "https://i.ytimg.com/vi/J1yCPIP-K8s/mqdefault.jpg"
+    },
+    {
+      "index": 131,
+      "id": "mEx8JJQJUs8",
+      "title": "Min Cost to Connect All Points | Graph Problem",
+      "durationSec": 1276,
+      "durationMin": 21.27,
+      "thumbnail": "https://i.ytimg.com/vi/mEx8JJQJUs8/mqdefault.jpg"
+    },
+    {
+      "index": 132,
+      "id": "CLmykzpeCCs",
+      "title": "Cheapest Flights Within K Stops | Graph Problem",
+      "durationSec": 1829,
+      "durationMin": 30.48,
+      "thumbnail": "https://i.ytimg.com/vi/CLmykzpeCCs/mqdefault.jpg"
+    },
+    {
+      "index": 133,
+      "id": "6h1SucBNxgc",
+      "title": "Bridge in Graph using Tarjan's Algorithm | Critical Connections",
+      "durationSec": 1956,
+      "durationMin": 32.6,
+      "thumbnail": "https://i.ytimg.com/vi/6h1SucBNxgc/mqdefault.jpg"
+    },
+    {
+      "index": 134,
+      "id": "cn7pov3BEmg",
+      "title": "Articulation Point in Graph using Tarjan's Algorithm | Critical Points",
+      "durationSec": 2213,
+      "durationMin": 36.88,
+      "thumbnail": "https://i.ytimg.com/vi/cn7pov3BEmg/mqdefault.jpg"
+    },
+    {
+      "index": 135,
+      "id": "lqY8TE0P1S8",
+      "title": "Strongly Connected Components - Kosaraju's Algorithm | Graphs",
+      "durationSec": 1586,
+      "durationMin": 26.43,
+      "thumbnail": "https://i.ytimg.com/vi/lqY8TE0P1S8/mqdefault.jpg"
+    },
+    {
+      "index": 136,
+      "id": "iZBXd-vjHUA",
+      "title": "Floyd Warshall Algorithm | All Pairs Shortest Path in Graph",
+      "durationSec": 1656,
+      "durationMin": 27.6,
+      "thumbnail": "https://i.ytimg.com/vi/iZBXd-vjHUA/mqdefault.jpg"
+    },
+    {
+      "index": 137,
+      "id": "uBA8DkCBdco",
+      "title": "Complete Dynamic Programming | DP Series - Lecture 1",
+      "durationSec": 2493,
+      "durationMin": 41.55,
+      "thumbnail": "https://i.ytimg.com/vi/uBA8DkCBdco/mqdefault.jpg"
+    },
+    {
+      "index": 138,
+      "id": "3GzA0mz6wp0",
+      "title": "DP 2. Climbing Stairs | 1D Dynamic Programming",
+      "durationSec": 1586,
+      "durationMin": 26.43,
+      "thumbnail": "https://i.ytimg.com/vi/3GzA0mz6wp0/mqdefault.jpg"
+    },
+    {
+      "index": 139,
+      "id": "BRmLlJA6ncI",
+      "title": "DP 3. House Robber | 1D Dynamic Programming",
+      "durationSec": 1543,
+      "durationMin": 25.72,
+      "thumbnail": "https://i.ytimg.com/vi/BRmLlJA6ncI/mqdefault.jpg"
+    },
+    {
+      "index": 140,
+      "id": "hSMJj9AdNBo",
+      "title": "DP 4. House Robber II | 1D Dynamic Programming",
+      "durationSec": 1350,
+      "durationMin": 22.5,
+      "thumbnail": "https://i.ytimg.com/vi/hSMJj9AdNBo/mqdefault.jpg"
+    },
+    {
+      "index": 141,
+      "id": "AKqlgskrZwI",
+      "title": "DP 5. Frog Jump | 1D Dynamic Programming",
+      "durationSec": 1769,
+      "durationMin": 29.48,
+      "thumbnail": "https://i.ytimg.com/vi/AKqlgskrZwI/mqdefault.jpg"
+    },
+    {
+      "index": 142,
+      "id": "KwItlcfF9vE",
+      "title": "DP 6. Min Cost Climbing Stairs | 1D Dynamic Programming",
+      "durationSec": 1568,
+      "durationMin": 26.13,
+      "thumbnail": "https://i.ytimg.com/vi/KwItlcfF9vE/mqdefault.jpg"
+    },
+    {
+      "index": 143,
+      "id": "yggezlvUN2w",
+      "title": "Fractional Knapsack Algorithm | Greedy Method",
+      "durationSec": 993,
+      "durationMin": 16.55,
+      "thumbnail": "https://i.ytimg.com/vi/yggezlvUN2w/mqdefault.jpg"
+    },
+    {
+      "index": 144,
+      "id": "tEW-zDckvFw",
+      "title": "DP 8. 0/1 Knapsack | Recursion to DP Solution | Space Optimized",
+      "durationSec": 2703,
+      "durationMin": 45.05,
+      "thumbnail": "https://i.ytimg.com/vi/tEW-zDckvFw/mqdefault.jpg"
+    }
+  ]
+}
