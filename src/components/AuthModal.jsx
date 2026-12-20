@@ -5,7 +5,6 @@ import {
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
-  signInWithRedirect,
   updateProfile,
 } from "firebase/auth";
 import { AlertCircle, CheckCircle2, Eye, EyeOff, X } from "lucide-react";
@@ -40,8 +39,14 @@ function GoogleIcon() {
   );
 }
 
-export default function AuthModal({ open, onClose, onSkipGuest, canClose }) {
-  const [mode, setMode] = useState("signin");
+export default function AuthModal({
+  open,
+  initialMode = "signin",
+  onClose,
+  onSkipGuest,
+  canClose,
+}) {
+  const [mode, setMode] = useState(initialMode);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -52,6 +57,7 @@ export default function AuthModal({ open, onClose, onSkipGuest, canClose }) {
 
   useEffect(() => {
     if (!open) return;
+    setMode(initialMode);
     setError("");
     setNotice("");
     setShowPassword(false);
@@ -60,7 +66,7 @@ export default function AuthModal({ open, onClose, onSkipGuest, canClose }) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, canClose, onClose]);
+  }, [open, initialMode, canClose, onClose]);
 
   if (!open) return null;
 
@@ -84,20 +90,7 @@ export default function AuthModal({ open, onClose, onSkipGuest, canClose }) {
       await signInWithPopup(auth, googleProvider);
       onClose();
     } catch (err) {
-      const code = err?.code || "";
-      if (
-        code === "auth/popup-blocked" ||
-        code === "auth/operation-not-supported-in-this-environment"
-      ) {
-        try {
-          await signInWithRedirect(auth, googleProvider);
-          return;
-        } catch (redirectErr) {
-          setError(friendlyAuthError(redirectErr));
-        }
-      } else {
-        setError(friendlyAuthError(err));
-      }
+      setError(friendlyAuthError(err));
     } finally {
       setBusy(false);
     }

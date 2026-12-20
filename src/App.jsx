@@ -51,6 +51,7 @@ import ImportOverlay from "./components/ImportOverlay";
 import { ChecklistSkeleton, LibrarySkeleton } from "./components/Skeletons";
 import { ErrorScreen } from "./components/ErrorBoundary";
 import VerifyEmailScreen from "./components/VerifyEmailScreen";
+import AuthPromptToast from "./components/AuthPromptToast";
 
 const THEME_KEY = "ketchup-theme";
 const INSIGHTS_KEY = "ketchup-show-insights";
@@ -79,8 +80,16 @@ export default function App() {
   const [loadError, setLoadError] = useState("");
   const [user, setUser] = useState(null);
   const [emailVerifiedTick, setEmailVerifiedTick] = useState(0);
-  const [guestMode, setGuestMode] = useState(() => !isFirebaseConfigured);
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authModalInitialMode, setAuthModalInitialMode] = useState("signin");
+  const [promptVisible, setPromptVisible] = useState(false);
+  const [promptDismissed, setPromptDismissed] = useState(() => {
+    try {
+      return sessionStorage.getItem("ketchup-auth-prompt-dismissed") === "1";
+    } catch {
+      return false;
+    }
+  });
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [importState, setImportState] = useState({ active: false, label: "" });
   const [showInsights, setShowInsights] = useState(() => {
@@ -256,15 +265,14 @@ export default function App() {
         (p) => p.providerId === "password"
       );
       if (usesPassword && !fbUser.emailVerified) {
-        setGuestMode(false);
         setAuthModalOpen(false);
         setCloudLoading(false);
         setSyncState("idle");
         return;
       }
 
-      setGuestMode(false);
       setAuthModalOpen(false);
+      setPromptVisible(false);
       setSyncState("saving");
       setLoadError("");
 
@@ -722,11 +730,36 @@ export default function App() {
     }, 80);
   }, [activePlaylist, stats]);
 
+  // Show the sleek floating sign-in nudge smoothly after landing for guests
+  useEffect(() => {
+    if (!authReady || user || promptDismissed || !isFirebaseConfigured) {
+      setPromptVisible(false);
+      return;
+    }
+    const t = window.setTimeout(() => setPromptVisible(true), 1400);
+    return () => window.clearTimeout(t);
+  }, [authReady, user, promptDismissed]);
+
+  const openAuthModal = useCallback((mode = "signin") => {
+    setAuthModalInitialMode(mode);
+    setPromptVisible(false);
+    setAuthModalOpen(true);
+  }, []);
+
+  const dismissPrompt = useCallback(() => {
+    setPromptVisible(false);
+    setPromptDismissed(true);
+    try {
+      sessionStorage.setItem("ketchup-auth-prompt-dismissed", "1");
+    } catch {
+      // Ignore
+    }
+  }, []);
+
   const handleSignOut = async () => {
     if (!auth) return;
     await signOut(auth);
     setPlayerState(null);
-    setGuestMode(true);
   };
 
   const existingIds = useMemo(
@@ -743,9 +776,6 @@ export default function App() {
       user.providerData?.some((p) => p.providerId === "password") &&
       !user.emailVerified
   );
-
-  const shouldForceLogin =
-    authReady && isFirebaseConfigured && !user && !guestMode;
 
   return (
     <div className="app-shell">
@@ -858,7 +888,7 @@ export default function App() {
               <button
                 type="button"
                 className="btn sm"
-                onClick={() => setAuthModalOpen(true)}
+                onClick={() => openAuthModal("signin")}
               >
                 <LogIn size={14} /> Sign in
               </button>
@@ -886,10 +916,7 @@ export default function App() {
           actionLabel="Try again"
           onAction={() => window.location.reload()}
           secondaryLabel="Continue on this device"
-          onSecondary={() => {
-            setLoadError("");
-            setGuestMode(true);
-          }}
+          onSecondary={() => setLoadError("")}
         />
       ) : !activePlaylist ? (
         <PlaylistLibrary
@@ -1050,13 +1077,18 @@ export default function App() {
       )}
 
       <AuthModal
-        open={shouldForceLogin || authModalOpen}
-        canClose={!shouldForceLogin}
+        open={authModalOpen}
+        initialMode={authModalInitialMode}
+        canClose={true}
         onClose={() => setAuthModalOpen(false)}
-        onSkipGuest={() => {
-          setGuestMode(true);
-          setAuthModalOpen(false);
-        }}
+        onSkipGuest={() => setAuthModalOpen(false)}
+      />
+
+      <AuthPromptToast
+        visible={promptVisible && !authModalOpen && !playerState && !addModalOpen && !importState.active}
+        onSignIn={() => openAuthModal("signin")}
+        onSignUp={() => openAuthModal("signup")}
+        onDismiss={dismissPrompt}
       />
 
       {needsEmailVerification && (
