@@ -2397,9 +2397,18 @@ textarea {
   background: linear-gradient(135deg, #ef4444, var(--accent));
 }
 
-.footer-credit strong {
+.footer-credit strong,
+.footer-link {
   color: var(--text);
   font-weight: 700;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.footer-link:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* ============================================================

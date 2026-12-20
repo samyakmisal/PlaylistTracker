@@ -1117,7 +1117,14 @@ export default function App() {
         </span>
         <span className="footer-credit">
           Squeezed with care for consistent learners · Built by{" "}
-          <strong>Samyak Misal</strong>
+          <a
+            href="https://www.linkedin.com/in/samyakmisal"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="footer-link"
+          >
+            Samyak Misal
+          </a>
         </span>
       </footer>
 
