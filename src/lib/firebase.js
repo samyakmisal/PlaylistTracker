@@ -73,15 +73,15 @@ export function friendlyAuthError(err) {
     case "auth/invalid-email":
       return "Please enter a valid email address.";
     case "auth/operation-not-allowed":
-      return "Email/password sign-up isn't enabled yet in Firebase Console → Authentication → Sign-in method.";
+      return "This sign-in option is currently unavailable. Please try another method or continue as a guest.";
     case "auth/popup-closed-by-user":
-      return "Google sign-in popup was closed before completing.";
+      return "Sign-in was cancelled before finishing.";
     case "auth/popup-blocked":
-      return "Pop-up was blocked by your browser. Please allow pop-ups and try again.";
+      return "Your browser blocked the sign-in window. Please allow pop-ups or sign in with email.";
     case "auth/cancelled-popup-request":
       return "Sign-in cancelled. Please try again.";
     case "auth/unauthorized-domain":
-      return "This domain isn't authorized in Firebase Console yet. Add it under Authentication → Settings → Authorized domains.";
+      return "Google sign-in isn't available on this address right now. Please sign in with email instead.";
     case "auth/network-request-failed":
       return "Network error. Check your internet connection and try again.";
     case "auth/too-many-requests":
