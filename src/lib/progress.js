@@ -43,7 +43,7 @@ export function normalizeProgress(data) {
     notes:
       data.notes && typeof data.notes === "object" ? { ...data.notes } : {},
     goal:
-      Number.isFinite(goalNum) && goalNum >= 10 && goalNum <= 720
+      Number.isFinite(goalNum) && goalNum >= 0 && goalNum <= 1440
         ? Math.round(goalNum)
         : 90,
     updatedAt: typeof data.updatedAt === "number" ? data.updatedAt : 0,

@@ -2969,3 +2969,133 @@ body {
     border-radius: 18px;
   }
 }
+
+/* ============================================================
+   Smooth Enter & Exit Animations for Import / Refresh Overlay
+   ============================================================ */
+@keyframes overlay-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes overlay-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes card-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes card-pop-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(12px) scale(0.95);
+  }
+}
+
+.import-overlay {
+  animation: overlay-fade-in 0.28s ease both;
+}
+
+.import-overlay .import-card {
+  animation: card-pop-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.import-overlay.is-closing {
+  animation: overlay-fade-out 0.42s ease both;
+  pointer-events: none;
+}
+
+.import-overlay.is-closing .import-card {
+  animation: card-pop-out 0.38s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+/* ============================================================
+   Centered Visually Appealing Mobile Video Player (No Awkward Phone Mini-Player)
+   ============================================================ */
+@media (max-width: 640px) {
+  .mini-player-toggle,
+  .player-mini {
+    display: none !important;
+  }
+
+  .player-backdrop {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    background: rgba(5, 3, 16, 0.84);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .player-theater {
+    width: 100%;
+    max-width: 520px;
+    max-height: calc(100dvh - 28px);
+    border-radius: 22px;
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 28px 70px -16px rgba(0, 0, 0, 0.85);
+    overflow-y: auto;
+    padding-bottom: 0;
+    animation: card-pop-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .player-theater .player-header {
+    padding: 12px 14px;
+    gap: 8px;
+  }
+
+  .player-theater .player-title-group h3 {
+    font-size: 14px;
+  }
+
+  .player-theater .player-frame-wrap {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #000;
+  }
+
+  .player-theater .player-controls {
+    padding: 12px 14px 14px;
+    gap: 8px;
+  }
+
+  .player-theater .player-controls-group {
+    width: 100%;
+    display: flex;
+    gap: 7px;
+  }
+
+  .player-theater .player-controls-group .btn.sm {
+    flex: 1;
+    min-height: 38px;
+    padding: 0 8px;
+    font-size: 12.5px;
+    justify-content: center;
+  }
+
+  .player-theater .player-notes {
+    padding: 0 14px 14px;
+  }
+}

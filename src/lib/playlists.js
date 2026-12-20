@@ -74,11 +74,11 @@ export function normalizePlaylistRecord(raw) {
     done: raw.done && typeof raw.done === "object" ? { ...raw.done } : {},
     notes: raw.notes && typeof raw.notes === "object" ? { ...raw.notes } : {},
     goal:
-      Number.isFinite(goalNum) && goalNum >= 10 && goalNum <= 720
+      Number.isFinite(goalNum) && goalNum >= 0 && goalNum <= 1440
         ? Math.round(goalNum)
         : 90,
     speed:
-      Number.isFinite(speedNum) && speedNum >= 0.5 && speedNum <= 4
+      Number.isFinite(speedNum) && speedNum >= 0.25 && speedNum <= 5
         ? Number(speedNum.toFixed(2))
         : 1,
   };
@@ -138,8 +138,11 @@ export async function fetchPlaylistFromApi(urlOrId) {
 export function computePlaylistStats(playlist) {
   const videos = playlist?.videos || [];
   const doneMap = playlist?.done || {};
-  const speed = Math.min(4, Math.max(0.5, Number(playlist?.speed) || 1));
-  const goalMin = Math.min(720, Math.max(10, Number(playlist?.goal) || 90));
+  const speed = Math.min(5, Math.max(0.25, Number(playlist?.speed) || 1));
+  const rawGoal = Number(playlist?.goal);
+  const goalMin = Number.isFinite(rawGoal)
+    ? Math.min(1440, Math.max(0, Math.round(rawGoal)))
+    : 90;
 
   const doneVideos = videos.filter((v) => Boolean(doneMap[v.id]));
   const totalMin = videos.reduce((acc, v) => acc + v.durationMin, 0);
@@ -187,7 +190,9 @@ export function computePlaylistStats(playlist) {
   const avgActiveDayMin = activeDays ? watchedMin / activeDays : 0;
 
   const daysAtGoal =
-    effectiveRemainingMin > 0 ? Math.ceil(effectiveRemainingMin / goalMin) : 0;
+    goalMin > 0 && effectiveRemainingMin > 0
+      ? Math.ceil(effectiveRemainingMin / goalMin)
+      : 0;
   const goalDate = new Date();
   goalDate.setDate(goalDate.getDate() + daysAtGoal);
 

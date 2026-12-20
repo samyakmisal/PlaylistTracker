@@ -200,8 +200,34 @@ export default function App() {
     });
   };
 
+  const importStartedAtRef = useRef(0);
+  const importHideTimerRef = useRef(null);
+
   const handleImportStateChange = useCallback((active, label = "") => {
-    setImportState({ active, label: label || "Importing your playlist…" });
+    if (importHideTimerRef.current) {
+      clearTimeout(importHideTimerRef.current);
+      importHideTimerRef.current = null;
+    }
+
+    if (active) {
+      importStartedAtRef.current = Date.now();
+      setImportState({ active: true, label: label || "Importing your playlist…" });
+      return;
+    }
+
+    // Keep the ketchup animation visible long enough (2.2s minimum) so users can read the message
+    const MIN_DISPLAY_MS = 2200;
+    const elapsed = Date.now() - importStartedAtRef.current;
+    const remaining = Math.max(0, MIN_DISPLAY_MS - elapsed);
+
+    if (remaining === 0) {
+      setImportState((prev) => ({ ...prev, active: false }));
+    } else {
+      importHideTimerRef.current = window.setTimeout(() => {
+        setImportState((prev) => ({ ...prev, active: false }));
+        importHideTimerRef.current = null;
+      }, remaining);
+    }
   }, []);
 
   const persistActiveId = useCallback((id) => {
@@ -476,7 +502,7 @@ export default function App() {
       const current = playlists.find((p) => p.playlistId === playlistId);
       if (!current) return;
       setRefreshingId(playlistId);
-      setImportState({ active: true, label: "Refreshing playlist…" });
+      handleImportStateChange(true, "Refreshing playlist…");
       try {
         const fresh = await fetchPlaylistFromApi(playlistId);
         const merged = normalizePlaylistRecord({
@@ -499,10 +525,10 @@ export default function App() {
         flashNotice(`Refresh failed: ${err?.message || "Try again later."}`);
       } finally {
         setRefreshingId(null);
-        setImportState({ active: false, label: "" });
+        handleImportStateChange(false);
       }
     },
-    [playlists, persistPlaylistUpdate, flashNotice]
+    [playlists, persistPlaylistUpdate, flashNotice, handleImportStateChange]
   );
 
   const handleDeletePlaylist = useCallback(
@@ -592,7 +618,7 @@ export default function App() {
       if (!activePlaylist) return;
       const n = Number(raw);
       if (!Number.isFinite(n)) return;
-      const clamped = Math.min(720, Math.max(10, Math.round(n)));
+      const clamped = Math.min(1440, Math.max(0, Math.round(n)));
       persistPlaylistUpdate({
         ...activePlaylist,
         goal: clamped,
@@ -607,7 +633,7 @@ export default function App() {
       if (!activePlaylist) return;
       const n = Number(raw);
       if (!Number.isFinite(n)) return;
-      const clamped = Math.min(4, Math.max(0.5, Number(n.toFixed(2))));
+      const clamped = Math.min(5, Math.max(0.25, Number(n.toFixed(2))));
       persistPlaylistUpdate({
         ...activePlaylist,
         speed: clamped,

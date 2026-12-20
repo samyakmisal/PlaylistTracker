@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import {
   CheckCircle2,
   Clock,
@@ -24,6 +25,18 @@ export default function StatsDashboard({
   onSpeedChange,
   onJumpToNext,
 }) {
+  // Keep free-form draft strings so users can clear inputs and type 0, 1, 1.5, etc. without snapping back
+  const [goalDraft, setGoalDraft] = useState(String(stats.goalMin));
+  const [speedDraft, setSpeedDraft] = useState(String(stats.speed));
+
+  useEffect(() => {
+    setGoalDraft(String(stats.goalMin));
+  }, [stats.goalMin]);
+
+  useEffect(() => {
+    setSpeedDraft(String(stats.speed));
+  }, [stats.speed]);
+
   const pct = Math.round(stats.percent);
   const formattedDate = stats.goalDate.toLocaleDateString(undefined, {
     day: "numeric",
@@ -31,6 +44,40 @@ export default function StatsDashboard({
     year: "numeric",
   });
   const isAccelerated = stats.speed !== 1;
+
+  const commitGoal = (raw) => {
+    const trimmed = String(raw).trim();
+    if (trimmed === "") {
+      onGoalChange(0);
+      setGoalDraft("0");
+      return;
+    }
+    const n = Number(trimmed);
+    if (!Number.isFinite(n)) {
+      setGoalDraft(String(stats.goalMin));
+      return;
+    }
+    const clamped = Math.min(1440, Math.max(0, Math.round(n)));
+    onGoalChange(clamped);
+    setGoalDraft(String(clamped));
+  };
+
+  const commitSpeed = (raw) => {
+    const trimmed = String(raw).trim();
+    if (trimmed === "") {
+      onSpeedChange(1);
+      setSpeedDraft("1");
+      return;
+    }
+    const n = Number(trimmed);
+    if (!Number.isFinite(n) || n <= 0) {
+      setSpeedDraft(String(stats.speed));
+      return;
+    }
+    const clamped = Math.min(5, Math.max(0.25, Number(n.toFixed(2))));
+    onSpeedChange(clamped);
+    setSpeedDraft(String(clamped));
+  };
 
   return (
     <>
@@ -131,13 +178,27 @@ export default function StatsDashboard({
             <span>Speed</span>
             <input
               id="custom-speed"
-              type="number"
+              type="text"
+              inputMode="decimal"
               className="input"
-              min="0.5"
-              max="4"
-              step="0.25"
-              value={stats.speed}
-              onChange={(e) => onSpeedChange(e.target.value)}
+              aria-label="Custom playback speed"
+              value={speedDraft}
+              onChange={(e) => {
+                const v = e.target.value;
+                if (/^\d*\.?\d*$/.test(v)) {
+                  setSpeedDraft(v);
+                  const n = Number(v);
+                  if (v !== "" && Number.isFinite(n) && n >= 0.25 && n <= 5) {
+                    onSpeedChange(Number(n.toFixed(2)));
+                  }
+                }
+              }}
+              onBlur={() => commitSpeed(speedDraft)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.currentTarget.blur();
+                }
+              }}
             />
             <span>x</span>
           </label>
@@ -152,7 +213,10 @@ export default function StatsDashboard({
                 key={s}
                 type="button"
                 className={`speed-pill${active ? " active" : ""}`}
-                onClick={() => onSpeedChange(s)}
+                onClick={() => {
+                  onSpeedChange(s);
+                  setSpeedDraft(String(s));
+                }}
                 aria-pressed={active}
               >
                 <strong>{formatSpeed(s)}</strong>
@@ -177,13 +241,29 @@ export default function StatsDashboard({
             <span>I can watch</span>
             <input
               id="daily-goal"
-              type="number"
+              type="text"
+              inputMode="numeric"
               className="input"
-              min="10"
-              max="720"
-              step="10"
-              value={stats.goalMin}
-              onChange={(e) => onGoalChange(e.target.value)}
+              aria-label="Minutes you can watch per day"
+              value={goalDraft}
+              onChange={(e) => {
+                const v = e.target.value;
+                if (/^\d*$/.test(v)) {
+                  setGoalDraft(v);
+                  if (v !== "") {
+                    const n = Number(v);
+                    if (Number.isFinite(n) && n >= 0 && n <= 1440) {
+                      onGoalChange(Math.round(n));
+                    }
+                  }
+                }
+              }}
+              onBlur={() => commitGoal(goalDraft)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.currentTarget.blur();
+                }
+              }}
             />
             <span>min per day</span>
           </label>
@@ -200,6 +280,21 @@ export default function StatsDashboard({
 
         {stats.remainingMin <= 0 && stats.totalCount > 0 ? (
           <p className="eta-primary">Playlist complete! Great work!</p>
+        ) : stats.goalMin <= 0 ? (
+          <>
+            <p className="eta-primary">
+              Set a daily goal above 0 min to estimate your finish date.
+            </p>
+            <p className="eta-secondary">
+              {stats.activeDays
+                ? `At your real pace (${formatMinutes(
+                    stats.avgActiveDayMin
+                  )}/active day): about ${stats.daysAtRealPace} day${
+                    stats.daysAtRealPace === 1 ? "" : "s"
+                  }.`
+                : "Tick off videos as you watch them to calculate your real pace."}
+            </p>
+          </>
         ) : (
           <>
             <p className="eta-primary">

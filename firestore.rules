@@ -16,7 +16,7 @@ rules_version = '2';
 //       Firestore's 1 MiB document size limit acts as a hard backstop.
 //   - notes: map (optional, size <= 1500)
 //       Legacy YouTube video notes map. Same CEL dynamic-map limitation applies.
-//   - goal: number (int or float, optional, 10 <= goal <= 720)
+//   - goal: number (int or float, optional, 0 <= goal <= 1440)
 //       Legacy daily study goal in minutes.
 //   - updatedAt: number (int or float, optional, 0 <= updatedAt <= 9007199254740991)
 //       Client-side last-updated epoch timestamp in milliseconds (JS safe integer ceiling).
@@ -53,9 +53,9 @@ rules_version = '2';
 //   - notes: map (required, size <= 1500)
 //       Map of YouTube video IDs to user note strings.
 //       Same CEL dynamic-map limitation applies.
-//   - goal: number (int or float, required, 10 <= goal <= 720)
+//   - goal: number (int or float, required, 0 <= goal <= 1440)
 //       Daily study goal in minutes for this playlist.
-//   - speed: number (int or float, required, 0.5 <= speed <= 4)
+//   - speed: number (int or float, required, 0.25 <= speed <= 5)
 //       Playback speed multiplier for duration/ETA calculations.
 //
 // Access Model:
@@ -138,7 +138,7 @@ service cloud.firestore {
              ]) &&
              isValidOptionalMap(data, 'done', 1500) &&
              isValidOptionalMap(data, 'notes', 1500) &&
-             isValidOptionalNumber(data, 'goal', 10, 720) &&
+             isValidOptionalNumber(data, 'goal', 0, 1440) &&
              isValidOptionalNumber(data, 'updatedAt', 0, 9007199254740991) &&
              isValidOptionalString(data, 'activePlaylistId', 0, 128) &&
              isValidOptionalBool(data, 'migratedLegacy');
@@ -196,11 +196,11 @@ service cloud.firestore {
              data.notes.size() <= 1500 &&
              // Daily study goal (minutes) and playback speed multiplier
              isNumber(data.goal) &&
-             data.goal >= 10 &&
-             data.goal <= 720 &&
+             data.goal >= 0 &&
+             data.goal <= 1440 &&
              isNumber(data.speed) &&
-             data.speed >= 0.5 &&
-             data.speed <= 4;
+             data.speed >= 0.25 &&
+             data.speed <= 5;
     }
 
     // ===============================================================

@@ -138,7 +138,10 @@ export default function MiniPlayer({
       aria-modal="true"
       aria-label={`Playing ${video.title}`}
       onClick={(e) => {
-        if (e.target === e.currentTarget) onToggleMinimize();
+        if (e.target === e.currentTarget) {
+          if (window.innerWidth <= 640) onClose();
+          else onToggleMinimize();
+        }
       }}
     >
       <div className="player-theater">
@@ -154,7 +157,7 @@ export default function MiniPlayer({
           <div className="player-header-actions">
             <button
               type="button"
-              className="btn secondary sm"
+              className="btn secondary sm mini-player-toggle"
               onClick={onToggleMinimize}
               title="Keep watching in the corner while browsing"
             >
