@@ -6,7 +6,7 @@ import {
   signInWithPopup,
   updateProfile,
 } from "firebase/auth";
-import { X } from "lucide-react";
+import { AlertCircle, CheckCircle2, Eye, EyeOff, X } from "lucide-react";
 import ketchupLogo from "../logos/ketchup-logo.png";
 import {
   auth,
@@ -17,7 +17,7 @@ import {
 
 function GoogleIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+    <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
       <path
         fill="#4285F4"
         d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
@@ -43,6 +43,7 @@ export default function AuthModal({ open, onClose, onSkipGuest, canClose }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -51,6 +52,7 @@ export default function AuthModal({ open, onClose, onSkipGuest, canClose }) {
     if (!open) return;
     setError("");
     setNotice("");
+    setShowPassword(false);
     const onKey = (e) => {
       if (e.key === "Escape" && canClose) onClose();
     };
@@ -69,7 +71,7 @@ export default function AuthModal({ open, onClose, onSkipGuest, canClose }) {
   const handleGoogle = async () => {
     if (!isFirebaseConfigured || !auth || !googleProvider) {
       setError(
-        "Sign-in is temporarily unavailable right now. You can continue as a guest and keep tracking on this device."
+        "Sign-in is temporarily unavailable right now. You can continue without an account on this device."
       );
       return;
     }
@@ -115,7 +117,7 @@ export default function AuthModal({ open, onClose, onSkipGuest, canClose }) {
       } else {
         await sendPasswordResetEmail(auth, email.trim());
         setNotice(
-          "Password reset email sent! Check your inbox (and spam folder)."
+          "Reset link sent! Check your inbox (and spam folder)."
         );
       }
     } catch (err) {
@@ -127,7 +129,7 @@ export default function AuthModal({ open, onClose, onSkipGuest, canClose }) {
 
   return (
     <div
-      className="modal-backdrop"
+      className="modal-backdrop auth-backdrop"
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
@@ -135,41 +137,42 @@ export default function AuthModal({ open, onClose, onSkipGuest, canClose }) {
         if (e.target === e.currentTarget && canClose) onClose();
       }}
     >
-      <div className="auth-card" style={{ position: "relative" }}>
+      <div className="auth-card auth-card-compact">
         {canClose && (
           <button
             type="button"
-            className="btn ghost sm"
+            className="auth-close-btn"
             onClick={onClose}
             aria-label="Close sign in dialog"
-            style={{ position: "absolute", top: 14, right: 14, padding: 6 }}
           >
-            <X size={18} />
+            <X size={17} />
           </button>
         )}
 
-        <div className="auth-header">
+        {/* Compact horizontal brand header so everything fits cleanly on one screen */}
+        <div className="auth-brand-row">
           <img
             src={ketchupLogo}
             alt="Ketchup logo"
-            className="auth-logo-img"
-            width="72"
-            height="72"
+            className="auth-logo-compact"
+            width="48"
+            height="48"
           />
-          <h2 id="auth-modal-title">
-            Welcome to <span className="brand-wordmark-accent">Ketchup</span>
-          </h2>
-          <p className="auth-tagline">Catch up on all your playlists</p>
-          <p>
-            {mode === "reset"
-              ? "Enter your email to receive a password reset link."
-              : "Save any YouTube playlist, watch inside the app, and sync streaks across devices."}
-          </p>
+          <div className="auth-brand-copy">
+            <h2 id="auth-modal-title">
+              Welcome to <span className="brand-wordmark-accent">Ketchup</span>
+            </h2>
+            <p className="auth-tagline-compact">
+              {mode === "reset"
+                ? "Reset your password"
+                : "Catch up on all your playlists"}
+            </p>
+          </div>
         </div>
 
         {mode !== "reset" && (
           <>
-            <div className="auth-tabs" role="tablist" aria-label="Account mode">
+            <div className="auth-tabs auth-tabs-compact" role="tablist" aria-label="Account mode">
               <button
                 type="button"
                 role="tab"
@@ -192,7 +195,7 @@ export default function AuthModal({ open, onClose, onSkipGuest, canClose }) {
 
             <button
               type="button"
-              className="btn google full"
+              className="btn google full auth-google-btn"
               onClick={handleGoogle}
               disabled={busy}
             >
@@ -200,32 +203,33 @@ export default function AuthModal({ open, onClose, onSkipGuest, canClose }) {
               Continue with Google
             </button>
 
-            <div className="auth-divider">or with email</div>
+            <div className="auth-divider auth-divider-compact">or with email</div>
           </>
         )}
 
         {error && (
-          <div className="alert error" role="alert">
-            {error}
+          <div className="alert error auth-alert" role="alert">
+            <AlertCircle size={15} />
+            <span>{error}</span>
           </div>
         )}
         {notice && (
-          <div className="alert success" role="status">
-            {notice}
+          <div className="alert success auth-alert" role="status">
+            <CheckCircle2 size={15} />
+            <span>{notice}</span>
           </div>
         )}
 
-        <form
-          onSubmit={handleSubmit}
-          style={{ marginTop: mode === "reset" ? 16 : 0 }}
-        >
+        <form onSubmit={handleSubmit} className="auth-form-compact">
           {mode === "signup" && (
-            <div className="field">
-              <label htmlFor="auth-name">Name (optional)</label>
+            <div className="field-compact">
+              <label htmlFor="auth-name">
+                Name <span className="label-optional">(optional)</span>
+              </label>
               <input
                 id="auth-name"
                 type="text"
-                className="input"
+                className="input auth-input"
                 autoComplete="name"
                 placeholder="Your name"
                 value={name}
@@ -234,12 +238,12 @@ export default function AuthModal({ open, onClose, onSkipGuest, canClose }) {
             </div>
           )}
 
-          <div className="field">
+          <div className="field-compact">
             <label htmlFor="auth-email">Email</label>
             <input
               id="auth-email"
               type="email"
-              className="input"
+              className="input auth-input"
               autoComplete="email"
               placeholder="you@example.com"
               required
@@ -249,50 +253,60 @@ export default function AuthModal({ open, onClose, onSkipGuest, canClose }) {
           </div>
 
           {mode !== "reset" && (
-            <div className="field">
-              <label htmlFor="auth-password">Password</label>
-              <input
-                id="auth-password"
-                type="password"
-                className="input"
-                autoComplete={
-                  mode === "signin" ? "current-password" : "new-password"
-                }
-                placeholder={
-                  mode === "signup" ? "At least 6 characters" : "Your password"
-                }
-                minLength={mode === "signup" ? 6 : undefined}
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
+            <div className="field-compact">
+              <div className="label-row">
+                <label htmlFor="auth-password">Password</label>
+                {mode === "signin" && (
+                  <button
+                    type="button"
+                    className="link-btn"
+                    style={{ fontSize: 12 }}
+                    onClick={() => switchMode("reset")}
+                  >
+                    Forgot?
+                  </button>
+                )}
+              </div>
+              <div className="password-wrap">
+                <input
+                  id="auth-password"
+                  type={showPassword ? "text" : "password"}
+                  className="input auth-input"
+                  autoComplete={
+                    mode === "signin" ? "current-password" : "new-password"
+                  }
+                  placeholder={
+                    mode === "signup" ? "At least 6 characters" : "Your password"
+                  }
+                  minLength={mode === "signup" ? 6 : undefined}
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+                <button
+                  type="button"
+                  className="pw-toggle-btn"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
             </div>
           )}
 
-          {mode === "signin" && (
-            <div className="auth-row">
-              <button
-                type="button"
-                className="link-btn"
-                onClick={() => switchMode("reset")}
-              >
-                Forgot password?
-              </button>
-            </div>
-          )}
-
-          <button type="submit" className="btn full" disabled={busy}>
+          <button type="submit" className="btn full auth-submit-btn" disabled={busy}>
             {busy
               ? "Please wait…"
               : mode === "signin"
-              ? "Sign in with Email"
+              ? "Sign in"
               : mode === "signup"
               ? "Create Account"
               : "Send Reset Link"}
           </button>
         </form>
 
-        <div className="auth-footer">
+        <div className="auth-footer-compact">
           {mode === "reset" ? (
             <button
               type="button"
