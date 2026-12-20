@@ -2013,3 +2013,584 @@ textarea {
     padding: 0 14px 14px;
   }
 }
+
+/* ============================================================
+   Collapsible Insights Panel (Smooth Grid Row Animation)
+   ============================================================ */
+.playlist-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.insights-toggle .insights-chevron {
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.insights-toggle.is-open .insights-chevron {
+  transform: rotate(180deg);
+}
+
+.collapsible-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transform: translateY(-8px);
+  pointer-events: none;
+  transition: grid-template-rows 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.32s ease,
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.collapsible-panel.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.collapsible-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* ============================================================
+   Shimmer Skeletons (Slow Internet Loading Experience)
+   ============================================================ */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skel {
+  border-radius: 10px;
+  background: linear-gradient(
+    90deg,
+    var(--surface-subtle) 25%,
+    color-mix(in srgb, var(--bg-elevated) 70%, var(--surface-subtle)) 50%,
+    var(--surface-subtle) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.skel-pill {
+  border-radius: 999px;
+}
+
+.skel-line {
+  border-radius: 8px;
+}
+
+.skel-widget {
+  height: 58px;
+  border-radius: 18px;
+  margin-top: 22px;
+}
+
+.skel-thumb {
+  width: 162px;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  flex: none;
+}
+
+.skeleton-hero {
+  border-radius: var(--radius-xl);
+  padding: 36px 32px 28px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.skeleton-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.skeleton-metric {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ============================================================
+   Ketchup Pouring Playlist Import Animation Overlay
+   ============================================================ */
+.import-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(7, 5, 21, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: grid;
+  place-items: center;
+  padding: 18px;
+}
+
+.import-card {
+  width: 100%;
+  max-width: 380px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: 26px;
+  padding: 28px 24px 24px;
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+}
+
+.ketchup-anim {
+  position: relative;
+  width: 190px;
+  height: 168px;
+  margin: 0 auto 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ketchup-bottle {
+  transform-origin: 48px 72px;
+  animation: bottle-squeeze 1.6s cubic-bezier(0.36, 0.07, 0.19, 0.97) infinite;
+  z-index: 2;
+}
+
+@keyframes bottle-squeeze {
+  0%, 100% {
+    transform: rotate(-16deg) scale(1, 1);
+  }
+  30% {
+    transform: rotate(-28deg) scale(0.92, 1.07);
+  }
+  55% {
+    transform: rotate(-22deg) scale(1.03, 0.97);
+  }
+  80% {
+    transform: rotate(-26deg) scale(0.95, 1.04);
+  }
+}
+
+.bottle-dash {
+  animation: dash-pulse 1.2s ease-in-out infinite;
+}
+
+.bottle-dash.d2 {
+  animation-delay: 0.2s;
+}
+
+@keyframes dash-pulse {
+  0%, 100% {
+    opacity: 0.3;
+    transform: translateY(2px);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+.ketchup-stream {
+  position: absolute;
+  top: 76px;
+  left: 50%;
+  width: 10px;
+  height: 36px;
+  margin-left: -14px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ff3b3b 0%, #dc2626 100%);
+  transform-origin: top center;
+  animation: stream-pour 0.8s ease-in-out infinite;
+  z-index: 1;
+}
+
+@keyframes stream-pour {
+  0%, 100% {
+    transform: scaleY(0.75) scaleX(0.9);
+    opacity: 0.92;
+  }
+  50% {
+    transform: scaleY(1.12) scaleX(1.18);
+    opacity: 1;
+  }
+}
+
+.ketchup-puddle-card {
+  position: absolute;
+  bottom: 0;
+  width: 162px;
+  padding: 11px 12px;
+  border-radius: 16px;
+  background: #140d2b;
+  border: 2px solid #7c3aed;
+  box-shadow: 0 10px 28px -8px rgba(124, 58, 237, 0.45);
+  z-index: 2;
+}
+
+.ketchup-card-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 6px;
+}
+
+.k-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: #a78bfa;
+  flex: none;
+}
+
+.k-bar {
+  height: 5px;
+  flex: 1;
+  border-radius: 999px;
+  background: rgba(196, 181, 253, 0.25);
+}
+
+.k-bar.short {
+  max-width: 70%;
+}
+
+.ketchup-fill-track {
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(196, 181, 253, 0.16);
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.ketchup-fill-bar {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #ef4444 0%, #a855f7 100%);
+  animation: ketchup-fill 1.8s ease-in-out infinite;
+}
+
+@keyframes ketchup-fill {
+  0% {
+    width: 16%;
+  }
+  65% {
+    width: 92%;
+  }
+  100% {
+    width: 16%;
+  }
+}
+
+.import-title {
+  margin: 6px 0 0;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.import-tagline {
+  margin: 8px 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+  min-height: 42px;
+  animation: quote-fade 0.4s ease;
+}
+
+@keyframes quote-fade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ============================================================
+   Error Page
+   ============================================================ */
+.error-page {
+  min-height: 62vh;
+  display: grid;
+  place-items: center;
+  padding: 28px 16px;
+}
+
+.error-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 26px;
+  padding: 34px 28px;
+  text-align: center;
+  box-shadow: var(--shadow-md);
+}
+
+.error-logo {
+  width: 88px;
+  height: 88px;
+  object-fit: contain;
+  margin: 0 auto 12px;
+  display: block;
+  filter: drop-shadow(0 8px 20px rgba(91, 71, 198, 0.25));
+}
+
+.error-card h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.error-card p {
+  margin: 10px 0 22px;
+  font-size: 14.5px;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.error-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ============================================================
+   Footer
+   ============================================================ */
+.app-footer {
+  margin-top: 44px;
+  padding: 20px 8px 6px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+
+.footer-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ef4444, var(--accent));
+}
+
+.footer-credit strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
+/* ============================================================
+   Prevent Horizontal Overflow & Deep Mobile Optimization
+   ============================================================ */
+body {
+  overflow-x: clip;
+}
+
+.heatmap-scroll {
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 640px) {
+  .app-shell {
+    padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Keep top bar sleek and compact on phones */
+  .app-header {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  .brand-text h1 {
+    font-size: 17px;
+  }
+
+  .brand-sub {
+    font-size: 11px;
+    max-width: 155px;
+  }
+
+  .header-actions {
+    width: auto;
+    gap: 6px;
+  }
+
+  .sync-pill {
+    width: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .sync-label {
+    display: none;
+  }
+
+  .user-chip {
+    max-width: 38px;
+    padding: 0 4px;
+    justify-content: center;
+  }
+
+  .user-name {
+    display: none;
+  }
+
+  .hero-title {
+    font-size: 25px;
+  }
+
+  .hero-metrics {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .playlist-nav-bar {
+    gap: 8px;
+  }
+
+  .playlist-nav-title {
+    order: 3;
+    flex-basis: 100%;
+    font-size: 16px;
+  }
+
+  .playlist-nav-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  /* Thumb-friendly mobile checklist cards */
+  .video-item {
+    padding: 12px 4px;
+  }
+
+  .video-row {
+    gap: 9px;
+  }
+
+  .thumb-btn,
+  .skel-thumb {
+    width: 116px;
+  }
+
+  .video-title {
+    font-size: 13.8px;
+    line-height: 1.32;
+  }
+
+  .video-actions .btn.sm {
+    min-height: 34px;
+    padding: 0 11px;
+    font-size: 12.5px;
+  }
+
+  /* Native edge-to-edge Mobile Video Player Experience */
+  .player-backdrop {
+    padding: 0;
+    align-items: end;
+  }
+
+  .player-theater {
+    max-width: 100%;
+    max-height: 100dvh;
+    border-radius: 20px 20px 0 0;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .player-header {
+    padding: 12px 14px;
+  }
+
+  .player-header-actions .btn.sm {
+    padding: 0 10px;
+    font-size: 12px;
+    height: 32px;
+  }
+
+  .player-controls {
+    padding: 12px 14px;
+    gap: 8px;
+  }
+
+  .player-controls-group {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .player-controls-group .btn.sm {
+    flex: 1;
+    min-height: 38px;
+    padding: 0 8px;
+    font-size: 12.5px;
+  }
+
+  /* Mobile Floating Mini-Player docks cleanly along the bottom safe area */
+  .player-mini {
+    left: 10px;
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    display: flex;
+    align-items: stretch;
+    border-radius: 16px;
+  }
+
+  .player-mini .player-frame-wrap {
+    width: 136px;
+    flex: none;
+    aspect-ratio: 16 / 9;
+  }
+
+  .player-mini-bar {
+    flex: 1;
+    border-top: 0;
+    border-left: 1px solid var(--border);
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 10px;
+  }
+
+  .player-mini-actions {
+    justify-content: flex-end;
+  }
+
+  .app-footer {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+}
+
+@media (max-width: 420px) {
+  .brand-sub {
+    display: none;
+  }
+}

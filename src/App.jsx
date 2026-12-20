@@ -11,6 +11,7 @@ import {
 import {
   AlertCircle,
   ArrowLeft,
+  ChevronDown,
   Cloud,
   CloudOff,
   Loader2,
@@ -19,6 +20,7 @@ import {
   Moon,
   Plus,
   RefreshCw,
+  SlidersHorizontal,
   Sun,
 } from "lucide-react";
 import ketchupLogo from "./logos/ketchup-logo.png";
@@ -45,8 +47,12 @@ import FilterBar from "./components/FilterBar";
 import VideoCard from "./components/VideoCard";
 import Pagination from "./components/Pagination";
 import MiniPlayer from "./components/MiniPlayer";
+import ImportOverlay from "./components/ImportOverlay";
+import { ChecklistSkeleton, LibrarySkeleton } from "./components/Skeletons";
+import { ErrorScreen } from "./components/ErrorBoundary";
 
 const THEME_KEY = "ketchup-theme";
+const INSIGHTS_KEY = "ketchup-show-insights";
 
 function getInitialTheme() {
   try {
@@ -68,10 +74,21 @@ function getInitialTheme() {
 export default function App() {
   const [theme, setTheme] = useState(getInitialTheme);
   const [authReady, setAuthReady] = useState(!isFirebaseConfigured);
+  const [cloudLoading, setCloudLoading] = useState(isFirebaseConfigured);
+  const [loadError, setLoadError] = useState("");
   const [user, setUser] = useState(null);
   const [guestMode, setGuestMode] = useState(() => !isFirebaseConfigured);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [addModalOpen, setAddModalOpen] = useState(false);
+  const [importState, setImportState] = useState({ active: false, label: "" });
+  const [showInsights, setShowInsights] = useState(() => {
+    try {
+      const saved = localStorage.getItem(INSIGHTS_KEY);
+      return saved === null ? true : saved === "true";
+    } catch {
+      return true;
+    }
+  });
 
   const [playlists, setPlaylists] = useState(() => {
     const local = loadLocalPlaylists(GUEST_PLAYLISTS_KEY);
@@ -160,6 +177,22 @@ export default function App() {
     });
   };
 
+  const toggleInsights = () => {
+    setShowInsights((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(INSIGHTS_KEY, String(next));
+      } catch {
+        // Ignore
+      }
+      return next;
+    });
+  };
+
+  const handleImportStateChange = useCallback((active, label = "") => {
+    setImportState({ active, label: label || "Importing your playlist…" });
+  }, []);
+
   const persistActiveId = useCallback((id) => {
     setActivePlaylistId(id);
     setQuery("");
@@ -205,6 +238,8 @@ export default function App() {
 
       if (!fbUser) {
         setSyncState("local");
+        setCloudLoading(false);
+        setLoadError("");
         const localGuest = loadLocalPlaylists(GUEST_PLAYLISTS_KEY);
         setPlaylists(localGuest || []);
         return;
@@ -213,9 +248,15 @@ export default function App() {
       setGuestMode(false);
       setAuthModalOpen(false);
       setSyncState("saving");
+      setLoadError("");
 
       const cached = loadLocalPlaylists(userPlaylistsCacheKey(fbUser.uid));
-      if (cached) setPlaylists(cached);
+      if (cached) {
+        setPlaylists(cached);
+        setCloudLoading(false);
+      } else {
+        setCloudLoading(true);
+      }
 
       const colRef = collection(db, "users", fbUser.uid, "playlists");
       unsubPlaylists = onSnapshot(
@@ -274,12 +315,14 @@ export default function App() {
                   { merge: true }
                 );
                 setSyncState("synced");
+                setCloudLoading(false);
                 flashNotice(
                   "Your saved progress was migrated into your Ketchup library!"
                 );
               } catch (err) {
                 console.error("Migration error:", err);
                 setSyncState("error");
+                setCloudLoading(false);
               }
               return;
             }
@@ -287,16 +330,24 @@ export default function App() {
             setPlaylists([]);
             saveLocalPlaylists(userPlaylistsCacheKey(fbUser.uid), []);
             setSyncState("synced");
+            setCloudLoading(false);
             return;
           }
 
           setPlaylists(items);
           saveLocalPlaylists(userPlaylistsCacheKey(fbUser.uid), items);
           setSyncState("synced");
+          setCloudLoading(false);
         },
         (err) => {
           console.error("Firestore playlists sync error:", err);
           setSyncState("error");
+          setCloudLoading(false);
+          if (!loadLocalPlaylists(userPlaylistsCacheKey(fbUser.uid))) {
+            setLoadError(
+              "We couldn't reach your saved playlists right now. Please check your internet connection and try again."
+            );
+          }
         }
       );
     });
@@ -399,6 +450,7 @@ export default function App() {
       const current = playlists.find((p) => p.playlistId === playlistId);
       if (!current) return;
       setRefreshingId(playlistId);
+      setImportState({ active: true, label: "Refreshing playlist…" });
       try {
         const fresh = await fetchPlaylistFromApi(playlistId);
         const merged = normalizePlaylistRecord({
@@ -421,6 +473,7 @@ export default function App() {
         flashNotice(`Refresh failed: ${err?.message || "Try again later."}`);
       } finally {
         setRefreshingId(null);
+        setImportState({ active: false, label: "" });
       }
     },
     [playlists, persistPlaylistUpdate, flashNotice]
@@ -719,32 +772,35 @@ export default function App() {
               aria-live="polite"
               title={
                 syncState === "synced"
-                  ? "Progress is backed up to Firebase Firestore"
+                  ? "Synced to your account"
                   : syncState === "saving"
-                  ? "Saving changes to the cloud…"
+                  ? "Saving changes…"
                   : syncState === "error"
-                  ? "Couldn't reach Firestore — changes are saved locally"
-                  : "Saved in this browser only"
+                  ? "Offline — changes stay saved on this device"
+                  : "Saved on this device"
               }
             >
               {syncState === "synced" && (
                 <>
-                  <Cloud size={14} /> Cloud synced
+                  <Cloud size={14} /> <span className="sync-label">Synced</span>
                 </>
               )}
               {syncState === "saving" && (
                 <>
-                  <Loader2 size={14} className="spin" /> Syncing…
+                  <Loader2 size={14} className="spin" />{" "}
+                  <span className="sync-label">Saving…</span>
                 </>
               )}
               {syncState === "error" && (
                 <>
-                  <AlertCircle size={14} /> Sync error
+                  <AlertCircle size={14} />{" "}
+                  <span className="sync-label">Offline</span>
                 </>
               )}
               {(syncState === "local" || syncState === "idle") && (
                 <>
-                  <CloudOff size={14} /> Local
+                  <CloudOff size={14} />{" "}
+                  <span className="sync-label">On device</span>
                 </>
               )}
             </span>
@@ -793,21 +849,24 @@ export default function App() {
         </div>
       )}
 
-      {!isFirebaseConfigured && (
-        <div className="banner warning" role="note">
-          <div className="banner-text">
-            <AlertCircle size={17} />
-            <span>
-              <strong>Running in local mode:</strong> Add your Firebase config in{" "}
-              <code>.env.local</code> to enable Google / Email login and cloud
-              sync.
-            </span>
-          </div>
-        </div>
-      )}
-
-      {!authReady ? (
-        <div className="loading-screen">Loading Ketchup…</div>
+      {!authReady || (user && cloudLoading) ? (
+        activePlaylistId ? (
+          <ChecklistSkeleton />
+        ) : (
+          <LibrarySkeleton />
+        )
+      ) : loadError && playlists.length === 0 ? (
+        <ErrorScreen
+          title="Couldn't load your playlists"
+          message={loadError}
+          actionLabel="Try again"
+          onAction={() => window.location.reload()}
+          secondaryLabel="Continue on this device"
+          onSecondary={() => {
+            setLoadError("");
+            setGuestMode(true);
+          }}
+        />
       ) : !activePlaylist ? (
         <PlaylistLibrary
           playlists={playlists}
@@ -820,6 +879,7 @@ export default function App() {
           onAddSamplePlaylist={handleAddSamplePlaylist}
           onRefreshPlaylist={handleRefreshPlaylist}
           onDeletePlaylist={handleDeletePlaylist}
+          onImportStateChange={handleImportStateChange}
         />
       ) : (
         <>
@@ -834,7 +894,20 @@ export default function App() {
 
             <div className="playlist-nav-title">{activePlaylist.title}</div>
 
-            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+            <div className="playlist-nav-actions">
+              <button
+                type="button"
+                className={`btn secondary sm insights-toggle${
+                  showInsights ? " is-open" : ""
+                }`}
+                onClick={toggleInsights}
+                aria-expanded={showInsights}
+                aria-controls="playlist-insights-panel"
+              >
+                <SlidersHorizontal size={14} />
+                <span>{showInsights ? "Hide stats" : "Show stats"}</span>
+                <ChevronDown size={14} className="insights-chevron" />
+              </button>
               <button
                 type="button"
                 className="btn secondary sm"
@@ -855,27 +928,35 @@ export default function App() {
                 className="btn sm"
                 onClick={() => setAddModalOpen(true)}
               >
-                <Plus size={14} /> Add Playlist
+                <Plus size={14} /> Add
               </button>
             </div>
           </div>
 
-          <StatsDashboard
-            stats={stats}
-            playlistId={activePlaylist.playlistId}
-            onPlayVideo={openVideoInPlayer}
-            onGoalChange={handleGoalChange}
-            onSpeedChange={handleSpeedChange}
-            onJumpToNext={handleJumpToNext}
-          />
+          <div
+            id="playlist-insights-panel"
+            className={`collapsible-panel${showInsights ? " is-open" : ""}`}
+            aria-hidden={!showInsights}
+          >
+            <div className="collapsible-inner">
+              <StatsDashboard
+                stats={stats}
+                playlistId={activePlaylist.playlistId}
+                onPlayVideo={openVideoInPlayer}
+                onGoalChange={handleGoalChange}
+                onSpeedChange={handleSpeedChange}
+                onJumpToNext={handleJumpToNext}
+              />
 
-          {activeActivity && (
-            <ActivityHeatmap
-              activity={activeActivity}
-              title="Playlist Activity Heatmap"
-              subtitle="Your daily consistency on this playlist"
-            />
-          )}
+              {activeActivity && (
+                <ActivityHeatmap
+                  activity={activeActivity}
+                  title="Playlist Activity Heatmap"
+                  subtitle="Your daily consistency on this playlist"
+                />
+              )}
+            </div>
+          </div>
 
           <section
             id="checklist-section"
@@ -960,7 +1041,21 @@ export default function App() {
         onClose={() => setAddModalOpen(false)}
         onAddPlaylist={handleAddPlaylist}
         onOpenExisting={persistActiveId}
+        onImportStateChange={handleImportStateChange}
       />
+
+      <ImportOverlay active={importState.active} label={importState.label} />
+
+      <footer className="app-footer">
+        <span className="footer-brand">
+          <span className="footer-dot" aria-hidden="true" />
+          Ketchup · Catch up on all your playlists
+        </span>
+        <span className="footer-credit">
+          Squeezed with care for consistent learners · Built by{" "}
+          <strong>Samyak Misal</strong>
+        </span>
+      </footer>
 
       {playerVideo && playerPlaylist && (
         <MiniPlayer

@@ -26,6 +26,7 @@ export default function PlaylistLibrary({
   onAddSamplePlaylist,
   onRefreshPlaylist,
   onDeletePlaylist,
+  onImportStateChange,
 }) {
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   const [quickUrl, setQuickUrl] = useState("");
@@ -43,6 +44,7 @@ export default function PlaylistLibrary({
     }
 
     setImporting(true);
+    onImportStateChange?.(true, "Importing your playlist…");
     setImportError("");
     try {
       const pl = await fetchPlaylistFromApi(trimmed);
@@ -59,6 +61,7 @@ export default function PlaylistLibrary({
       );
     } finally {
       setImporting(false);
+      onImportStateChange?.(false);
     }
   };
 

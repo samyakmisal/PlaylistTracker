@@ -51,7 +51,7 @@ export default function MiniPlayer({
   const watchUrl = `https://www.youtube.com/watch?v=${video.id}&list=${playlist.playlistId}`;
   const embedUrl = `https://www.youtube-nocookie.com/embed/${video.id}?list=${encodeURIComponent(
     playlist.playlistId
-  )}&autoplay=1&rel=0&modestbranding=1`;
+  )}&autoplay=1&playsinline=1&rel=0&modestbranding=1`;
 
   const isDirty = draft.trim() !== (note || "").trim();
 

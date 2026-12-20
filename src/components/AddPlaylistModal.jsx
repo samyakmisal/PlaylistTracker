@@ -8,6 +8,7 @@ export default function AddPlaylistModal({
   onClose,
   onAddPlaylist,
   onOpenExisting,
+  onImportStateChange,
 }) {
   const [url, setUrl] = useState("");
   const [busy, setBusy] = useState(false);
@@ -34,6 +35,7 @@ export default function AddPlaylistModal({
     }
 
     setBusy(true);
+    onImportStateChange?.(true, "Importing your playlist…");
     setError("");
     try {
       const playlist = await fetchPlaylistFromApi(trimmed);
@@ -50,6 +52,7 @@ export default function AddPlaylistModal({
       setError(err?.message || "Could not load this playlist. Please try again.");
     } finally {
       setBusy(false);
+      onImportStateChange?.(false);
     }
   };
 

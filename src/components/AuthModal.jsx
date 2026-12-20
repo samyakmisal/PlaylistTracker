@@ -69,7 +69,7 @@ export default function AuthModal({ open, onClose, onSkipGuest, canClose }) {
   const handleGoogle = async () => {
     if (!isFirebaseConfigured || !auth || !googleProvider) {
       setError(
-        "Firebase isn't configured yet. Add your Firebase keys in .env.local, or continue without login for now."
+        "Sign-in is temporarily unavailable right now. You can continue as a guest and keep tracking on this device."
       );
       return;
     }
@@ -90,7 +90,7 @@ export default function AuthModal({ open, onClose, onSkipGuest, canClose }) {
     e.preventDefault();
     if (!isFirebaseConfigured || !auth) {
       setError(
-        "Firebase isn't configured yet. Add your Firebase keys in .env.local to enable accounts, or continue as a guest."
+        "Sign-in is temporarily unavailable right now. Please try again shortly or continue as a guest."
       );
       return;
     }
@@ -166,13 +166,6 @@ export default function AuthModal({ open, onClose, onSkipGuest, canClose }) {
               : "Save any YouTube playlist, watch inside the app, and sync streaks across devices."}
           </p>
         </div>
-
-        {!isFirebaseConfigured && (
-          <div className="alert info" style={{ marginTop: 14 }}>
-            <strong>Local mode:</strong> Firebase keys aren&apos;t added yet.
-            Continue as a guest to test everything locally.
-          </div>
-        )}
 
         {mode !== "reset" && (
           <>
