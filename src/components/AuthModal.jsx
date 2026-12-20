@@ -4,6 +4,7 @@ import {
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
+  signInWithRedirect,
   updateProfile,
 } from "firebase/auth";
 import { AlertCircle, CheckCircle2, Eye, EyeOff, X } from "lucide-react";
@@ -82,7 +83,20 @@ export default function AuthModal({ open, onClose, onSkipGuest, canClose }) {
       await signInWithPopup(auth, googleProvider);
       onClose();
     } catch (err) {
-      setError(friendlyAuthError(err));
+      const code = err?.code || "";
+      if (
+        code === "auth/popup-blocked" ||
+        code === "auth/operation-not-supported-in-this-environment"
+      ) {
+        try {
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        } catch (redirectErr) {
+          setError(friendlyAuthError(redirectErr));
+        }
+      } else {
+        setError(friendlyAuthError(err));
+      }
     } finally {
       setBusy(false);
     }

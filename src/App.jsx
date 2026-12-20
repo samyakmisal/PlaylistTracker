@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { onAuthStateChanged, signOut } from "firebase/auth";
+import { getRedirectResult, onAuthStateChanged, signOut } from "firebase/auth";
 import {
   collection,
   deleteDoc,
@@ -225,6 +225,11 @@ export default function App() {
     if (!isFirebaseConfigured || !auth || !db) return;
 
     let unsubPlaylists = null;
+
+    // Complete Google sign-in cleanly if we fell back to redirect on popup-blocked browsers
+    getRedirectResult(auth).catch((err) => {
+      console.error("Google redirect sign-in error:", err);
+    });
 
     const unsubAuth = onAuthStateChanged(auth, async (fbUser) => {
       if (unsubPlaylists) {
