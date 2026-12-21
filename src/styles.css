@@ -3099,3 +3099,194 @@ body {
     padding: 0 14px 14px;
   }
 }
+
+/* ============================================================
+   Persistent Seamless Video Player (Zero Reload on Theater <-> Mini)
+   ============================================================ */
+.player-shell.is-theater {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+}
+
+.player-backdrop-layer {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 3, 16, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 0;
+}
+
+.player-shell.is-theater .player-surface {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 960px;
+  max-height: calc(100dvh - 36px);
+  overflow-y: auto;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: 22px;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+}
+
+.player-shell.is-mini {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 55;
+  width: min(370px, calc(100vw - 24px));
+  pointer-events: auto;
+}
+
+.player-shell.is-mini .player-surface {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: 18px;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.player-shell.is-mini .player-frame-wrap {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+@media (max-width: 640px) {
+  .player-shell.is-mini {
+    display: none !important;
+  }
+
+  .player-shell.is-theater {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+
+  .player-shell.is-theater .player-surface {
+    width: 100%;
+    max-width: 520px;
+    max-height: calc(100dvh - 28px);
+    border-radius: 22px;
+    box-shadow: 0 28px 70px -16px rgba(0, 0, 0, 0.85);
+    animation: card-pop-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .player-shell.is-theater .player-header {
+    padding: 12px 14px;
+    gap: 8px;
+  }
+
+  .player-shell.is-theater .player-title-group h3 {
+    font-size: 14px;
+  }
+
+  .player-shell.is-theater .player-controls {
+    padding: 12px 14px 14px;
+    gap: 8px;
+  }
+
+  .player-shell.is-theater .player-controls-group {
+    width: 100%;
+    display: flex;
+    gap: 7px;
+  }
+
+  .player-shell.is-theater .player-controls-group .btn.sm {
+    flex: 1;
+    min-height: 38px;
+    padding: 0 8px;
+    font-size: 12.5px;
+    justify-content: center;
+  }
+
+  .player-shell.is-theater .player-notes {
+    padding: 0 14px 14px;
+  }
+}
+
+/* ============================================================
+   Distinct "Edit notes" Button & Note Badge (Warm Amber Accent)
+   ============================================================ */
+:root,
+:root[data-theme="light"] {
+  --note-bg: #fef3c7;
+  --note-bg-hover: #fde68a;
+  --note-border: #f59e0b;
+  --note-text: #92400e;
+}
+
+:root[data-theme="dark"] {
+  --note-bg: rgba(245, 158, 11, 0.16);
+  --note-bg-hover: rgba(245, 158, 11, 0.25);
+  --note-border: rgba(251, 191, 36, 0.42);
+  --note-text: #fbbf24;
+}
+
+.btn.has-notes {
+  background: var(--note-bg);
+  color: var(--note-text);
+  border-color: var(--note-border);
+  font-weight: 700;
+}
+
+.btn.has-notes:hover:not(:disabled) {
+  background: var(--note-bg-hover);
+  filter: none;
+}
+
+.chip.notes-chip {
+  background: var(--note-bg);
+  color: var(--note-text);
+  border: 1px solid color-mix(in srgb, var(--note-border) 45%, transparent);
+}
+
+/* ============================================================
+   Double-Check Confirmation for Clearing Notes
+   ============================================================ */
+.notes-btn-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.clear-trigger:hover:not(:disabled) {
+  color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.btn.danger {
+  background: #dc2626;
+  color: #fff;
+  border-color: transparent;
+}
+
+.btn.danger:hover:not(:disabled) {
+  background: #b91c1c;
+  filter: none;
+}
+
+.confirm-pop {
+  animation: confirm-pop-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes confirm-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

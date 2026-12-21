@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Check, ExternalLink, FileText, Play } from "lucide-react";
+import { Check, ExternalLink, FileText, Play, Trash2 } from "lucide-react";
 import { formatBadgeDuration, formatMinutes } from "../lib/progress";
 
 export default function VideoCard({
@@ -16,12 +16,14 @@ export default function VideoCard({
   const [notesOpen, setNotesOpen] = useState(false);
   const [draft, setDraft] = useState(note || "");
   const [savedFlag, setSavedFlag] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
 
   const isDone = Boolean(doneTimestamp);
   const hasNote = Boolean(note && note.trim());
 
   useEffect(() => {
     setDraft(note || "");
+    setConfirmClear(false);
   }, [note]);
 
   const watchUrl = `https://www.youtube.com/watch?v=${video.id}&list=${playlistId}`;
@@ -29,6 +31,15 @@ export default function VideoCard({
 
   const handleSave = () => {
     onSaveNote(video.id, draft.trim());
+    setConfirmClear(false);
+    setSavedFlag(true);
+    window.setTimeout(() => setSavedFlag(false), 1800);
+  };
+
+  const handleConfirmClear = () => {
+    setDraft("");
+    onSaveNote(video.id, "");
+    setConfirmClear(false);
     setSavedFlag(true);
     window.setTimeout(() => setSavedFlag(false), 1800);
   };
@@ -101,8 +112,8 @@ export default function VideoCard({
               <span className="chip">Up next</span>
             )}
             {hasNote && (
-              <span className="chip">
-                <FileText size={11} /> Notes
+              <span className="chip notes-chip">
+                <FileText size={11} /> Notes saved
               </span>
             )}
           </div>
@@ -127,9 +138,12 @@ export default function VideoCard({
             </a>
             <button
               type="button"
-              className="btn secondary sm"
+              className={`btn sm${hasNote ? " has-notes" : " secondary"}`}
               aria-expanded={notesOpen}
-              onClick={() => setNotesOpen((v) => !v)}
+              onClick={() => {
+                setNotesOpen((v) => !v);
+                setConfirmClear(false);
+              }}
             >
               <FileText size={13} />
               {notesOpen ? "Hide notes" : hasNote ? "Edit notes" : "Add notes"}
@@ -146,6 +160,7 @@ export default function VideoCard({
             onChange={(e) => {
               setDraft(e.target.value);
               if (savedFlag) setSavedFlag(false);
+              if (confirmClear) setConfirmClear(false);
             }}
             placeholder="Write key takeaways, timestamps, links, or reminders for this video…"
             maxLength={5000}
@@ -159,21 +174,34 @@ export default function VideoCard({
                 ? "Unsaved changes"
                 : `${draft.length}/5000`}
             </span>
-            <div style={{ display: "flex", gap: 6 }}>
-              {hasNote && (
-                <button
-                  type="button"
-                  className="btn ghost sm"
-                  onClick={() => {
-                    setDraft("");
-                    onSaveNote(video.id, "");
-                    setSavedFlag(true);
-                    window.setTimeout(() => setSavedFlag(false), 1800);
-                  }}
-                >
-                  Clear
-                </button>
-              )}
+            <div className="notes-btn-group">
+              {hasNote &&
+                (confirmClear ? (
+                  <>
+                    <button
+                      type="button"
+                      className="btn danger sm confirm-pop"
+                      onClick={handleConfirmClear}
+                    >
+                      <Trash2 size={13} /> Are you sure?
+                    </button>
+                    <button
+                      type="button"
+                      className="btn secondary sm confirm-pop"
+                      onClick={() => setConfirmClear(false)}
+                    >
+                      Cancel
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn ghost sm clear-trigger"
+                    onClick={() => setConfirmClear(true)}
+                  >
+                    Clear
+                  </button>
+                ))}
               <button
                 type="button"
                 className="btn sm"

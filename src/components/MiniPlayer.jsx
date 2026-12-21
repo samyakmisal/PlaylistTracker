@@ -8,6 +8,7 @@ import {
   Maximize2,
   Minimize2,
   SkipForward,
+  Trash2,
   X,
 } from "lucide-react";
 import { formatMinutes } from "../lib/progress";
@@ -31,10 +32,12 @@ export default function MiniPlayer({
   const [notesOpen, setNotesOpen] = useState(false);
   const [draft, setDraft] = useState(note || "");
   const [savedFlag, setSavedFlag] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
 
   useEffect(() => {
     setDraft(note || "");
     setSavedFlag(false);
+    setConfirmClear(false);
   }, [video?.id, note]);
 
   useEffect(() => {
@@ -48,6 +51,7 @@ export default function MiniPlayer({
 
   if (!video || !playlist) return null;
 
+  const hasNote = Boolean(note && note.trim());
   const watchUrl = `https://www.youtube.com/watch?v=${video.id}&list=${playlist.playlistId}`;
   const embedUrl = `https://www.youtube-nocookie.com/embed/${video.id}?list=${encodeURIComponent(
     playlist.playlistId
@@ -57,13 +61,79 @@ export default function MiniPlayer({
 
   const handleSaveNote = () => {
     onSaveNote(video.id, draft.trim());
+    setConfirmClear(false);
     setSavedFlag(true);
     window.setTimeout(() => setSavedFlag(false), 1800);
   };
 
-  if (minimized) {
-    return (
-      <aside className="player-mini" aria-label="Floating video mini-player">
+  const handleConfirmClear = () => {
+    setDraft("");
+    onSaveNote(video.id, "");
+    setConfirmClear(false);
+    setSavedFlag(true);
+    window.setTimeout(() => setSavedFlag(false), 1800);
+  };
+
+  // Single persistent DOM tree so toggling Theater <-> Mini NEVER unmounts the iframe or restarts the video!
+  return (
+    <div
+      className={`player-shell ${minimized ? "is-mini" : "is-theater"}`}
+      role={minimized ? "region" : "dialog"}
+      aria-modal={minimized ? undefined : "true"}
+      aria-label={
+        minimized ? "Floating video mini-player" : `Playing ${video.title}`
+      }
+    >
+      <div
+        className="player-backdrop-layer"
+        hidden={minimized}
+        onClick={() => {
+          if (window.innerWidth <= 640) onClose();
+          else onToggleMinimize();
+        }}
+      />
+
+      <div className="player-surface">
+        {/* Theater Header */}
+        <div className="player-header" hidden={minimized}>
+          <div className="player-title-group">
+            <h3>
+              #{video.index} · {video.title}
+            </h3>
+            <span>
+              {playlist.title} · {formatMinutes(video.durationMin)}
+            </span>
+          </div>
+          <div className="player-header-actions">
+            <button
+              type="button"
+              className="btn secondary sm mini-player-toggle"
+              onClick={onToggleMinimize}
+              title="Keep watching in the corner while browsing"
+            >
+              <Minimize2 size={14} /> Mini player
+            </button>
+            <a
+              className="btn secondary sm"
+              href={watchUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <ExternalLink size={14} /> YouTube
+            </a>
+            <button
+              type="button"
+              className="btn ghost sm"
+              onClick={onClose}
+              aria-label="Close video player"
+              style={{ padding: 7 }}
+            >
+              <X size={18} />
+            </button>
+          </div>
+        </div>
+
+        {/* Persistent YouTube iframe — stays mounted across mode switches */}
         <div className="player-frame-wrap">
           <iframe
             key={video.id}
@@ -73,7 +143,9 @@ export default function MiniPlayer({
             allowFullScreen
           />
         </div>
-        <div className="player-mini-bar">
+
+        {/* Mini-Player Compact Bar */}
+        <div className="player-mini-bar" hidden={!minimized}>
           <span className="player-mini-title" title={video.title}>
             #{video.index} {video.title}
           </span>
@@ -127,73 +199,9 @@ export default function MiniPlayer({
             </button>
           </div>
         </div>
-      </aside>
-    );
-  }
 
-  return (
-    <div
-      className="player-backdrop"
-      role="dialog"
-      aria-modal="true"
-      aria-label={`Playing ${video.title}`}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) {
-          if (window.innerWidth <= 640) onClose();
-          else onToggleMinimize();
-        }
-      }}
-    >
-      <div className="player-theater">
-        <div className="player-header">
-          <div className="player-title-group">
-            <h3>
-              #{video.index} · {video.title}
-            </h3>
-            <span>
-              {playlist.title} · {formatMinutes(video.durationMin)}
-            </span>
-          </div>
-          <div className="player-header-actions">
-            <button
-              type="button"
-              className="btn secondary sm mini-player-toggle"
-              onClick={onToggleMinimize}
-              title="Keep watching in the corner while browsing"
-            >
-              <Minimize2 size={14} /> Mini player
-            </button>
-            <a
-              className="btn secondary sm"
-              href={watchUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <ExternalLink size={14} /> YouTube
-            </a>
-            <button
-              type="button"
-              className="btn ghost sm"
-              onClick={onClose}
-              aria-label="Close video player"
-              style={{ padding: 7 }}
-            >
-              <X size={18} />
-            </button>
-          </div>
-        </div>
-
-        <div className="player-frame-wrap">
-          <iframe
-            key={video.id}
-            src={embedUrl}
-            title={video.title}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowFullScreen
-          />
-        </div>
-
-        <div className="player-controls">
+        {/* Theater Controls */}
+        <div className="player-controls" hidden={minimized}>
           <div className="player-controls-group">
             <button
               type="button"
@@ -213,12 +221,15 @@ export default function MiniPlayer({
             </button>
             <button
               type="button"
-              className="btn secondary sm"
+              className={`btn sm${hasNote ? " has-notes" : " secondary"}`}
               aria-expanded={notesOpen}
-              onClick={() => setNotesOpen((v) => !v)}
+              onClick={() => {
+                setNotesOpen((v) => !v);
+                setConfirmClear(false);
+              }}
             >
               <FileText size={14} />
-              {notesOpen ? "Hide notes" : note ? "Edit notes" : "Take notes"}
+              {notesOpen ? "Hide notes" : hasNote ? "Edit notes" : "Take notes"}
             </button>
           </div>
 
@@ -243,27 +254,56 @@ export default function MiniPlayer({
           </div>
         </div>
 
-        {notesOpen && (
-          <div className="player-notes">
-            <textarea
-              className="textarea"
-              value={draft}
-              onChange={(e) => {
-                setDraft(e.target.value);
-                if (savedFlag) setSavedFlag(false);
-              }}
-              placeholder="Jot down timestamps, key takeaways, or links while you watch…"
-              maxLength={5000}
-              aria-label={`Quick notes for video ${video.index}`}
-            />
-            <div className="notes-footer">
-              <span className="muted">
-                {savedFlag
-                  ? "Saved!"
-                  : isDirty
-                  ? "Unsaved changes"
-                  : `${draft.length}/5000`}
-              </span>
+        {/* Theater Quick Notes */}
+        <div className="player-notes" hidden={minimized || !notesOpen}>
+          <textarea
+            className="textarea"
+            value={draft}
+            onChange={(e) => {
+              setDraft(e.target.value);
+              if (savedFlag) setSavedFlag(false);
+              if (confirmClear) setConfirmClear(false);
+            }}
+            placeholder="Jot down timestamps, key takeaways, or links while you watch…"
+            maxLength={5000}
+            aria-label={`Quick notes for video ${video.index}`}
+          />
+          <div className="notes-footer">
+            <span className="muted">
+              {savedFlag
+                ? "Saved!"
+                : isDirty
+                ? "Unsaved changes"
+                : `${draft.length}/5000`}
+            </span>
+            <div className="notes-btn-group">
+              {hasNote &&
+                (confirmClear ? (
+                  <>
+                    <button
+                      type="button"
+                      className="btn danger sm confirm-pop"
+                      onClick={handleConfirmClear}
+                    >
+                      <Trash2 size={13} /> Are you sure?
+                    </button>
+                    <button
+                      type="button"
+                      className="btn secondary sm confirm-pop"
+                      onClick={() => setConfirmClear(false)}
+                    >
+                      Cancel
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn ghost sm clear-trigger"
+                    onClick={() => setConfirmClear(true)}
+                  >
+                    Clear
+                  </button>
+                ))}
               <button
                 type="button"
                 className="btn sm"
@@ -274,7 +314,7 @@ export default function MiniPlayer({
               </button>
             </div>
           </div>
-        )}
+        </div>
       </div>
     </div>
   );
