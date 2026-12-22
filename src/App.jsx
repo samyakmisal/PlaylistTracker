@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { getRedirectResult, onAuthStateChanged, signOut } from "firebase/auth";
 import {
   collection,
@@ -145,16 +146,18 @@ export default function App() {
 
   const toggleTheme = (e) => {
     const next = theme === "dark" ? "light" : "dark";
+    const root = document.documentElement;
     const prefersReduced = window.matchMedia?.(
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
     if (!document.startViewTransition || prefersReduced) {
-      document.documentElement.classList.add("theme-transitioning");
+      root.classList.add("theme-transitioning");
+      root.setAttribute("data-theme", next);
       setTheme(next);
       window.setTimeout(() => {
-        document.documentElement.classList.remove("theme-transitioning");
-      }, 450);
+        root.classList.remove("theme-transitioning");
+      }, 420);
       return;
     }
 
@@ -165,26 +168,40 @@ export default function App() {
       Math.max(x, window.innerWidth - x),
       Math.max(y, window.innerHeight - y)
     );
+    const isMobile = window.innerWidth <= 640;
+
+    // Temporarily soften heavy backdrop blurs during the ripple so mobile GPUs stay locked at 60-120fps
+    root.classList.add("is-theme-rippling");
 
     const transition = document.startViewTransition(() => {
-      document.documentElement.setAttribute("data-theme", next);
-      setTheme(next);
+      flushSync(() => {
+        root.setAttribute("data-theme", next);
+        setTheme(next);
+      });
     });
 
-    transition.ready.then(() => {
-      document.documentElement.animate(
-        {
-          clipPath: [
-            `circle(0px at ${x}px ${y}px)`,
-            `circle(${endRadius}px at ${x}px ${y}px)`,
-          ],
-        },
-        {
-          duration: 520,
-          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-          pseudoElement: "::view-transition-new(root)",
-        }
-      );
+    transition.ready
+      .then(() => {
+        root.animate(
+          {
+            clipPath: [
+              `circle(0px at ${x}px ${y}px)`,
+              `circle(${endRadius}px at ${x}px ${y}px)`,
+            ],
+          },
+          {
+            duration: isMobile ? 460 : 520,
+            easing: isMobile
+              ? "cubic-bezier(0.25, 1, 0.5, 1)"
+              : "cubic-bezier(0.22, 1, 0.36, 1)",
+            pseudoElement: "::view-transition-new(root)",
+          }
+        );
+      })
+      .catch(() => {});
+
+    transition.finished.finally(() => {
+      root.classList.remove("is-theme-rippling");
     });
   };
 
@@ -479,10 +496,14 @@ export default function App() {
   }, []);
 
   const handleAddPlaylist = useCallback(
-    async (newPlaylist) => {
+    async (newPlaylist, meta = {}) => {
       persistPlaylistUpdate(newPlaylist, true);
       persistActiveId(newPlaylist.playlistId);
-      flashNotice(`Added "${newPlaylist.title}" (${newPlaylist.videoCount} videos)`);
+      flashNotice(
+        meta?.fromVideoLink
+          ? `Found the playlist from your video link — imported "${newPlaylist.title}" (${newPlaylist.videoCount} videos)!`
+          : `Added "${newPlaylist.title}" (${newPlaylist.videoCount} videos)`
+      );
     },
     [persistPlaylistUpdate, persistActiveId, flashNotice]
   );

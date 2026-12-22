@@ -11,7 +11,11 @@ import {
   Sparkles,
   Trash2,
 } from "lucide-react";
-import { computePlaylistStats, fetchPlaylistFromApi } from "../lib/playlists";
+import {
+  computePlaylistStats,
+  fetchPlaylistFromApi,
+  inspectPlaylistInput,
+} from "../lib/playlists";
 import { formatMinutes } from "../lib/progress";
 import ActivityHeatmap from "./ActivityHeatmap";
 
@@ -43,8 +47,25 @@ export default function PlaylistLibrary({
       return;
     }
 
+    const check = inspectPlaylistInput(trimmed);
+    if (!check.ok) {
+      setImportError(check.error);
+      return;
+    }
+
+    if (existingIds.has(check.playlistId)) {
+      setQuickUrl("");
+      onOpenPlaylist(check.playlistId);
+      return;
+    }
+
     setImporting(true);
-    onImportStateChange?.(true, "Importing your playlist…");
+    onImportStateChange?.(
+      true,
+      check.fromVideoLink
+        ? "Found the playlist from your video link…"
+        : "Importing your playlist…"
+    );
     setImportError("");
     try {
       const pl = await fetchPlaylistFromApi(trimmed);
@@ -53,7 +74,7 @@ export default function PlaylistLibrary({
         onOpenPlaylist(pl.playlistId);
         return;
       }
-      await onAddPlaylist(pl);
+      await onAddPlaylist(pl, { fromVideoLink: check.fromVideoLink });
       setQuickUrl("");
     } catch (err) {
       setImportError(

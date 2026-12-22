@@ -1,24 +1,104 @@
-export function parsePlaylistId(input) {
+export function parsePlaylistSource(input) {
   const raw = String(input || "").trim();
-  if (!raw) return null;
+  if (!raw) return { playlistId: null, fromVideoLink: false, reason: "empty" };
+
+  const isUnsupportedAutoPlaylist = (id) =>
+    id === "WL" || id === "LL" || /^RD[A-Za-z0-9_-]*$/.test(id);
 
   // Accept full URL or bare playlist ID
   try {
-    if (raw.includes("://") || raw.includes("youtube.com") || raw.includes("youtu.be")) {
+    if (
+      raw.includes("://") ||
+      raw.includes("youtube.com") ||
+      raw.includes("youtu.be")
+    ) {
       const normalized = raw.includes("://") ? raw : `https://${raw}`;
       const u = new URL(normalized);
       const list = u.searchParams.get("list");
-      if (list && /^[A-Za-z0-9_-]{10,128}$/.test(list)) return list;
+      const hasVideo =
+        Boolean(u.searchParams.get("v")) ||
+        u.hostname.includes("youtu.be") ||
+        u.pathname.startsWith("/shorts/") ||
+        u.pathname.startsWith("/live/");
+
+      if (list) {
+        if (isUnsupportedAutoPlaylist(list)) {
+          return {
+            playlistId: null,
+            fromVideoLink: hasVideo,
+            reason: "unsupported",
+            listId: list,
+          };
+        }
+        if (/^[A-Za-z0-9_-]{10,128}$/.test(list)) {
+          return { playlistId: list, fromVideoLink: hasVideo, reason: "ok" };
+        }
+      }
+
+      if (hasVideo) {
+        return {
+          playlistId: null,
+          fromVideoLink: true,
+          reason: "single-video",
+        };
+      }
     }
   } catch {
     // Fall through to regex check
   }
 
-  const listParam = /[?&]list=([A-Za-z0-9_-]{10,128})/.exec(raw);
-  if (listParam) return listParam[1];
+  const listParam = /[?&]list=([A-Za-z0-9_-]{2,128})/.exec(raw);
+  if (listParam) {
+    const id = listParam[1];
+    if (isUnsupportedAutoPlaylist(id)) {
+      return {
+        playlistId: null,
+        fromVideoLink: /[?&]v=/.test(raw),
+        reason: "unsupported",
+        listId: id,
+      };
+    }
+    if (/^[A-Za-z0-9_-]{10,128}$/.test(id)) {
+      return {
+        playlistId: id,
+        fromVideoLink: /[?&]v=|youtu\.be\//i.test(raw),
+        reason: "ok",
+      };
+    }
+  }
 
-  if (/^[A-Za-z0-9_-]{10,128}$/.test(raw)) return raw;
-  return null;
+  if (isUnsupportedAutoPlaylist(raw)) {
+    return {
+      playlistId: null,
+      fromVideoLink: false,
+      reason: "unsupported",
+      listId: raw,
+    };
+  }
+
+  if (/^[A-Za-z0-9_-]{10,128}$/.test(raw)) {
+    return { playlistId: raw, fromVideoLink: false, reason: "ok" };
+  }
+
+  return { playlistId: null, fromVideoLink: false, reason: "invalid" };
+}
+
+export function getPlaylistInputError(parsed) {
+  if (!parsed || parsed.playlistId) return "";
+  switch (parsed.reason) {
+    case "empty":
+      return "Paste a YouTube playlist URL or playlist ID.";
+    case "single-video":
+      return "That looks like a single video link. Open it inside its playlist or paste a playlist URL containing list=.";
+    case "unsupported":
+      return "Watch Later, Liked Videos, and YouTube Mix playlists can't be imported because they're private or auto-generated.";
+    default:
+      return "Invalid YouTube playlist URL or ID. Paste a link containing list=PL...";
+  }
+}
+
+export function parsePlaylistId(input) {
+  return parsePlaylistSource(input).playlistId;
 }
 
 function parseDurationIso(iso) {
@@ -370,12 +450,11 @@ async function fetchViaPublicPage(playlistId) {
 }
 
 export async function fetchYouTubePlaylist(input, { apiKey = "" } = {}) {
-  const playlistId = parsePlaylistId(input);
-  if (!playlistId) {
-    throw new Error(
-      "Invalid YouTube playlist URL or ID. Paste a link containing list=PL..."
-    );
+  const parsed = parsePlaylistSource(input);
+  if (!parsed.playlistId) {
+    throw new Error(getPlaylistInputError(parsed));
   }
+  const { playlistId, fromVideoLink } = parsed;
 
   const result = apiKey
     ? await fetchViaApiKey(playlistId, apiKey)
@@ -394,6 +473,7 @@ export async function fetchYouTubePlaylist(input, { apiKey = "" } = {}) {
 
   return {
     playlistId,
+    fromVideoLink,
     title: result.playlistTitle,
     channel: result.channelTitle,
     thumbnail: videos[0]?.thumbnail || "",

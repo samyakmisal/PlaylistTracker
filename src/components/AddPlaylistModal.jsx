@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link2, Loader2, Plus, X } from "lucide-react";
-import { fetchPlaylistFromApi } from "../lib/playlists";
+import { fetchPlaylistFromApi, inspectPlaylistInput } from "../lib/playlists";
 
 export default function AddPlaylistModal({
   open,
@@ -34,8 +34,26 @@ export default function AddPlaylistModal({
       return;
     }
 
+    const check = inspectPlaylistInput(trimmed);
+    if (!check.ok) {
+      setError(check.error);
+      return;
+    }
+
+    if (existingIds.has(check.playlistId)) {
+      onOpenExisting(check.playlistId);
+      setUrl("");
+      onClose();
+      return;
+    }
+
     setBusy(true);
-    onImportStateChange?.(true, "Importing your playlist…");
+    onImportStateChange?.(
+      true,
+      check.fromVideoLink
+        ? "Found the playlist from your video link…"
+        : "Importing your playlist…"
+    );
     setError("");
     try {
       const playlist = await fetchPlaylistFromApi(trimmed);
@@ -45,7 +63,7 @@ export default function AddPlaylistModal({
         onClose();
         return;
       }
-      await onAddPlaylist(playlist);
+      await onAddPlaylist(playlist, { fromVideoLink: check.fromVideoLink });
       setUrl("");
       onClose();
     } catch (err) {

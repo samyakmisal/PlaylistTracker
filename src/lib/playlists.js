@@ -105,6 +105,75 @@ export function saveLocalPlaylists(key, playlists) {
   }
 }
 
+export function inspectPlaylistInput(input) {
+  const raw = String(input || "").trim();
+  if (!raw) return { ok: false, fromVideoLink: false, error: "Paste a YouTube playlist URL or playlist ID." };
+
+  const isUnsupported = (id) =>
+    id === "WL" || id === "LL" || /^RD[A-Za-z0-9_-]*$/.test(id);
+
+  const unsupportedMsg =
+    "Watch Later, Liked Videos, and YouTube Mix playlists can't be imported because they're private or auto-generated.";
+  const singleVideoMsg =
+    "That looks like a single video link. Open it inside its playlist or paste a playlist URL containing list=.";
+
+  try {
+    if (raw.includes("://") || raw.includes("youtube.com") || raw.includes("youtu.be")) {
+      const normalized = raw.includes("://") ? raw : `https://${raw}`;
+      const u = new URL(normalized);
+      const list = u.searchParams.get("list");
+      const hasVideo =
+        Boolean(u.searchParams.get("v")) ||
+        u.hostname.includes("youtu.be") ||
+        u.pathname.startsWith("/shorts/") ||
+        u.pathname.startsWith("/live/");
+
+      if (list) {
+        if (isUnsupported(list)) {
+          return { ok: false, fromVideoLink: hasVideo, error: unsupportedMsg };
+        }
+        if (/^[A-Za-z0-9_-]{10,128}$/.test(list)) {
+          return { ok: true, playlistId: list, fromVideoLink: hasVideo };
+        }
+      }
+      if (hasVideo) {
+        return { ok: false, fromVideoLink: true, error: singleVideoMsg };
+      }
+    }
+  } catch {
+    // Fall through
+  }
+
+  const listParam = /[?&]list=([A-Za-z0-9_-]{2,128})/.exec(raw);
+  if (listParam) {
+    const id = listParam[1];
+    if (isUnsupported(id)) {
+      return { ok: false, fromVideoLink: /[?&]v=/.test(raw), error: unsupportedMsg };
+    }
+    if (/^[A-Za-z0-9_-]{10,128}$/.test(id)) {
+      return {
+        ok: true,
+        playlistId: id,
+        fromVideoLink: /[?&]v=|youtu\.be\//i.test(raw),
+      };
+    }
+  }
+
+  if (isUnsupported(raw)) {
+    return { ok: false, fromVideoLink: false, error: unsupportedMsg };
+  }
+
+  if (/^[A-Za-z0-9_-]{10,128}$/.test(raw)) {
+    return { ok: true, playlistId: raw, fromVideoLink: false };
+  }
+
+  return {
+    ok: false,
+    fromVideoLink: false,
+    error: "Invalid YouTube playlist URL or ID. Paste a link containing list=PL...",
+  };
+}
+
 export async function fetchPlaylistFromApi(urlOrId) {
   const res = await fetch(
     `/api/playlist?list=${encodeURIComponent(String(urlOrId || "").trim())}`
